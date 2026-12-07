@@ -53,6 +53,37 @@
   .chip.zero{opacity:.55}
   .chip.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
   main{padding:14px 16px 90px;max-width:720px;margin:0 auto}
+  /* ===== 搜索 + 筛选按钮 ===== */
+  .searchrow{display:flex;gap:8px;margin-top:10px}
+  .searchrow .search{margin-top:0;flex:1;min-width:0}
+  .filterbtn{position:relative;flex:0 0 46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .filterbtn svg{width:20px;height:20px}
+  .filterbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:99px;background:#EF4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px}
+  .filterbtn.on .fbadge{display:flex}
+  /* 选了的筛选，显示在列表上方，点 ✕ 取消 */
+  .activef{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .activef:empty{display:none}
+  .apill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-dark);border:1px solid #BFDBFE;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .apill b{display:inline-flex;width:18px;height:18px;border-radius:99px;background:#fff;align-items:center;justify-content:center;font-size:11px}
+  /* 手机版筛选面板 */
+  .fsheet{position:fixed;inset:0;background:#0F172A66;z-index:40;display:none;align-items:flex-end}
+  .fsheet.open{display:flex}
+  .fpanel{background:#fff;width:100%;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+  .fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .fhead h3{margin:0;font-size:17px}
+  .fclear{border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fitem,.sitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+  .fitem .n,.sitem .n{font-size:12px;color:var(--muted);font-weight:600}
+  .fitem.zero,.sitem.zero{color:var(--muted);font-weight:500}
+  .fitem.on,.sitem.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fitem.on .n,.sitem.on .n{color:#DBEAFE}
+  .stkrow{display:flex;align-items:center;gap:10px;margin:14px 2px;font-weight:600;cursor:pointer}
+  .stkrow input{width:20px;height:20px;accent-color:var(--accent)}
+  .fdone{width:100%}
+  .side{display:none}
   .count{font-size:13px;color:var(--muted);margin:0 2px 10px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;box-shadow:0 1px 2px #1018280d;transition:transform .15s,box-shadow .15s}
@@ -164,6 +195,11 @@
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .modal{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
   .modal.open{display:flex}
+  .notice{text-align:center;padding:6px 4px 2px}
+  .notice .nicon{width:56px;height:56px;border-radius:99px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .notice .nicon svg{width:30px;height:30px}
+  .notice h3{font-size:19px;margin:0 0 8px}
+  .notice p{color:var(--muted);margin:0 0 18px;line-height:1.5}
   .box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
   .box h3{margin:0 0 6px}
   .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0F1B3DF2;color:#fff;padding:16px 22px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;max-width:82vw;z-index:60;display:none;box-shadow:0 12px 40px #0004;line-height:1.4}
@@ -180,14 +216,20 @@
     .top{display:contents}
     .titlebox{grid-column:1;grid-row:1}
     .logo{height:52px}.logo img{height:50px}
-    .search{grid-column:2;grid-row:1;margin-top:0}
+    .searchrow{grid-column:2;grid-row:1;margin-top:0}
+    .filterbtn{display:none}
     .tools{grid-column:3;grid-row:1;justify-self:end}
-    .chips{grid-column:1 / -1;grid-row:2;margin-top:0;flex-wrap:wrap;overflow:visible}
-    .chip{padding:7px 14px;font-size:14px;cursor:pointer}
     .icon{width:40px;height:40px}
-    /* 列表：一排 4 张 */
-    main{max-width:var(--page);padding:24px 24px 100px}
-    .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+    /* 左边品牌选单 + 右边列表 */
+    .layout{max-width:var(--page);margin:0 auto;padding:24px 24px 100px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+    main{max-width:none;padding:0;margin:0}
+    .activef{display:none}
+    .side{display:block;position:sticky;top:104px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;max-height:calc(100vh - 128px);overflow-y:auto}
+    .side h4{margin:6px 8px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .side .sitem{width:100%;border-color:transparent;margin-bottom:2px;padding:9px 12px}
+    .side .sitem:hover:not(.on){background:var(--soft)}
+    .side .stkrow{margin:10px 8px 6px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+    .grid{grid-template-columns:repeat(3,1fr);gap:18px}
     .model{font-size:17px}
     .card:hover{transform:translateY(-2px)}
     .fab{right:max(24px, calc((100% - var(--page)) / 2 + 24px));bottom:28px}
@@ -201,7 +243,8 @@
     .vthumb{width:88px}.vthumb .im{width:88px;height:66px}
     .modal .box{max-width:520px}
   }
-  @media(min-width:1024px) and (max-width:1199px){ .grid{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:1024px) and (max-width:1199px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media(min-width:1400px){ .grid{grid-template-columns:repeat(4,1fr)} }
 </style>
 </head>
 <body>
@@ -224,13 +267,29 @@
       </div>
     </div>
   </div>
-  <input class="search" id="q" oninput="renderList()">
-  <div class="chips" id="chips"></div>
+  <div class="searchrow">
+    <input class="search" id="q" oninput="renderList()">
+    <button class="filterbtn" id="filterBtn" aria-label="Filter" onclick="openFilter()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"></path></svg><span class="fbadge" id="fbadge"></span></button>
+  </div>
 </header>
 
-<main>
-  <div id="list" class="loading"></div>
-</main>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main>
+    <div class="activef" id="activeF"></div>
+    <div id="list" class="loading"></div>
+  </main>
+</div>
+
+<!-- 手机版：品牌筛选面板（从下面弹出） -->
+<div class="fsheet" id="fsheet" onclick="if(event.target===this)closeFilter()">
+  <div class="fpanel">
+    <div class="fhead"><h3 id="fTitle"></h3><button class="fclear" id="fClear" onclick="clearFilters()"></button></div>
+    <div class="fgrid" id="fbrands"></div>
+    <label class="stkrow"><input type="checkbox" id="stkChk" onchange="setStock(this.checked)"><span id="stkLbl"></span></label>
+    <button class="btn fdone" id="fDone" onclick="closeFilter()"></button>
+  </div>
+</div>
 <button class="fab" id="addBtn" style="display:none" onclick="openForm(null)"></button>
 
 <div class="sheet" id="detail">
@@ -251,7 +310,7 @@ const LANG = {
   BM: {
     search:'Cari model / jenama / warna', all:'Semua', inStock:'Ada stok sahaja',
     count:n=>n+' model', none:'Tiada motosikal dijumpai', noPhoto:'Tiada gambar', loading:'Memuatkan…',
-    units:'unit', out:'Habis stok', colours:n=>n+' warna', addColour:'+ Tambah warna', addShort:'Tambah', editColour:'Edit warna ini', delColour:'Padam warna ini', colourPhoto:'Gambar warna ini', photoKeep:'Biarkan kosong untuk kekalkan gambar sedia ada.', needColour:'Sila isi nama warna', lastColour:'Mesti ada sekurang-kurangnya 1 warna. Untuk buang semua, padam motosikal.', delColourQ:'Padam warna ini?', totalStock:'Jumlah semua warna', perColour:'Warna, stok & gambar diurus ikut warna (tekan "+" di bawah gambar).', stock:'Status stok', from:'Ansuran serendah', perMonth:'/bln',
+    units:'unit', out:'Habis stok', brandsT:'Jenama', clearF:'Kosongkan', doneF:'Selesai', adminT:'Anda kini dalam mod Admin', adminP:'Semua perubahan akan terus disimpan ke Google Sheet. Ingat tekan "Keluar" selepas selesai.', confirmBtn:s=>'Faham ('+s+'s)', colours:n=>n+' warna', addColour:'+ Tambah warna', addShort:'Tambah', editColour:'Edit warna ini', delColour:'Padam warna ini', colourPhoto:'Gambar warna ini', photoKeep:'Biarkan kosong untuk kekalkan gambar sedia ada.', needColour:'Sila isi nama warna', lastColour:'Mesti ada sekurang-kurangnya 1 warna. Untuk buang semua, padam motosikal.', delColourQ:'Padam warna ini?', totalStock:'Jumlah semua warna', perColour:'Warna, stok & gambar diurus ikut warna (tekan "+" di bawah gambar).', stock:'Status stok', from:'Ansuran serendah', perMonth:'/bln',
     est:'ANGGARAN BULANAN', color:'Warna', below:t=>t+'cc ke bawah', above:t=>'Lebih '+t+'cc',
     spec:'Lihat Spesifikasi', noSpec:'Spesifikasi belum diisi.', back:'← Kembali',
     calc:'Kalkulator Ansuran', deposit:'Deposit / Down Payment (RM)', depShort:'Deposit',
@@ -273,7 +332,7 @@ const LANG = {
   ZH: {
     search:'搜索型号 / 品牌 / 颜色', all:'全部', inStock:'只看有货',
     count:n=>n+' 款', none:'没有找到摩托', noPhoto:'没有照片', loading:'载入中…',
-    units:'辆', out:'没货', colours:n=>n+' 种颜色', addColour:'+ 新增颜色', addShort:'新增', editColour:'编辑这个颜色', delColour:'删除这个颜色', colourPhoto:'这个颜色的照片', photoKeep:'不选照片就保留原本的。', needColour:'请填颜色名字', lastColour:'至少要留一个颜色。要整辆删除，请删除摩托。', delColourQ:'删除这个颜色？', totalStock:'全部颜色总共', perColour:'颜色、库存和照片请按照片下面的「+」按颜色管理。', stock:'库存', from:'月供低至', perMonth:'/月',
+    units:'辆', out:'没货', brandsT:'品牌', clearF:'清除', doneF:'完成', adminT:'你现在是管理模式', adminP:'所有改动会直接存进 Google 表格。完成后记得按「退出」。', confirmBtn:s=>'确认（'+s+' 秒）', colours:n=>n+' 种颜色', addColour:'+ 新增颜色', addShort:'新增', editColour:'编辑这个颜色', delColour:'删除这个颜色', colourPhoto:'这个颜色的照片', photoKeep:'不选照片就保留原本的。', needColour:'请填颜色名字', lastColour:'至少要留一个颜色。要整辆删除，请删除摩托。', delColourQ:'删除这个颜色？', totalStock:'全部颜色总共', perColour:'颜色、库存和照片请按照片下面的「+」按颜色管理。', stock:'库存', from:'月供低至', perMonth:'/月',
     est:'每月估计', color:'颜色', below:t=>t+'cc以下', above:t=>t+'cc以上',
     spec:'查看规格', noSpec:'还没有填规格。', back:'← 返回',
     calc:'分期计算器', deposit:'头期 (RM)', depShort:'头期',
@@ -295,7 +354,7 @@ const LANG = {
   EN: {
     search:'Search model / brand / colour', all:'All', inStock:'In stock only',
     count:n=>n+' models', none:'No motorcycles found', noPhoto:'No photo', loading:'Loading…',
-    units:'unit(s)', out:'Out of stock', colours:n=>n+' colours', addColour:'+ Add colour', addShort:'Add', editColour:'Edit this colour', delColour:'Delete this colour', colourPhoto:'Photo for this colour', photoKeep:'Leave empty to keep the current photo.', needColour:'Please enter the colour name', lastColour:'At least 1 colour is required. To remove everything, delete the motorcycle.', delColourQ:'Delete this colour?', totalStock:'All colours total', perColour:'Colour, stock & photos are managed per colour (tap "+" under the photo).', stock:'Stock', from:'From', perMonth:'/mth',
+    units:'unit(s)', out:'Out of stock', brandsT:'Brands', clearF:'Clear', doneF:'Done', adminT:'You are now in Admin mode', adminP:'All changes save straight to the Google Sheet. Remember to tap "Log out" when you are done.', confirmBtn:s=>'Confirm ('+s+'s)', colours:n=>n+' colours', addColour:'+ Add colour', addShort:'Add', editColour:'Edit this colour', delColour:'Delete this colour', colourPhoto:'Photo for this colour', photoKeep:'Leave empty to keep the current photo.', needColour:'Please enter the colour name', lastColour:'At least 1 colour is required. To remove everything, delete the motorcycle.', delColourQ:'Delete this colour?', totalStock:'All colours total', perColour:'Colour, stock & photos are managed per colour (tap "+" under the photo).', stock:'Stock', from:'From', perMonth:'/mth',
     est:'MONTHLY ESTIMATE', color:'Colour', below:t=>t+'cc & below', above:t=>'Above '+t+'cc',
     spec:'View Specifications', noSpec:'No specifications yet.', back:'← Back',
     calc:'Instalment Calculator', deposit:'Down payment (RM)', depShort:'Down payment',
@@ -391,14 +450,33 @@ function brandList(){
     .concat(extra.map(k=>({key:k, name:(M.find(m=>normB(m.brand)===k)||{}).brand||k, n:counts[k]})));
 }
 function renderChips(){
-  const el = document.getElementById('chips');
-  el.innerHTML = `<button class="chip ${!filterBrand?'on':''}" data-b="">${L.all} <span class="n">${M.length}</span></button>` +
-    brandList().map(b=>`<button class="chip ${filterBrand===b.key?'on':''} ${b.n?'':'zero'}" data-b="${esc(b.key)}">${esc(b.name)} <span class="n">${b.n}</span></button>`).join('') +
-    `<button class="chip ${onlyStock?'on':''}" id="stk">${L.inStock}</button>`;
-  el.querySelectorAll('.chip[data-b]').forEach(b=>b.onclick=()=>{filterBrand=b.dataset.b;renderChips();renderList();});
-  document.getElementById('stk').onclick=()=>{onlyStock=!onlyStock;renderChips();renderList()};
-  const on = el.querySelector('.chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
+  const bl = brandList();
+  const item = (cls, key, name, n) => `<button class="${cls} ${filterBrand===key?'on':''} ${n?'':'zero'}" onclick="setBrand('${esc(key)}')"><span>${esc(name)}</span><span class="n">${n}</span></button>`;
+  const items = cls => item(cls, '', L.all, M.length) + bl.map(b=>item(cls, b.key, b.name, b.n)).join('');
+  // 电脑版：左边选单
+  document.getElementById('side').innerHTML = `<h4>${L.brandsT}</h4>${items('sitem')}
+    <label class="stkrow"><input type="checkbox" ${onlyStock?'checked':''} onchange="setStock(this.checked)"><span>${L.inStock}</span></label>`;
+  // 手机版：筛选面板
+  document.getElementById('fbrands').innerHTML = items('fitem');
+  document.getElementById('fTitle').textContent = L.brandsT;
+  document.getElementById('fClear').textContent = L.clearF;
+  document.getElementById('fDone').textContent = L.doneF;
+  document.getElementById('stkLbl').textContent = L.inStock;
+  document.getElementById('stkChk').checked = onlyStock;
+  // 列表上方显示目前的筛选
+  const pills = [];
+  if (filterBrand){ const b = bl.find(x=>x.key===filterBrand); pills.push(`<span class="apill" onclick="setBrand('')">${esc(b?b.name:filterBrand)} <b>✕</b></span>`); }
+  if (onlyStock) pills.push(`<span class="apill" onclick="setStock(false)">${L.inStock} <b>✕</b></span>`);
+  document.getElementById('activeF').innerHTML = pills.join('');
+  const n = (filterBrand?1:0) + (onlyStock?1:0);
+  document.getElementById('filterBtn').classList.toggle('on', n>0);
+  document.getElementById('fbadge').textContent = n;
 }
+function setBrand(k){ filterBrand = k; renderChips(); renderList(); }
+function setStock(v){ onlyStock = !!v; renderChips(); renderList(); }
+function clearFilters(){ filterBrand=''; onlyStock=false; renderChips(); renderList(); }
+function openFilter(){ document.getElementById('fsheet').classList.add('open'); }
+function closeFilter(){ document.getElementById('fsheet').classList.remove('open'); }
 
 /* ===== 模糊搜索：支持错别字、空格/符号不同、多个关键字一起搜 ===== */
 const squash = t => String(t||'').toLowerCase().replace(/[^a-z0-9一-鿿]+/g,'');
@@ -596,9 +674,26 @@ function toggleAdmin(){
     <div class="actions"><button class="btn" onclick="doLogin()">${L.loginBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
   setTimeout(()=>document.getElementById('pinIn').focus(),50);
 }
+/* 进入管理模式的提醒：按确认关掉，或 30 秒后自动关 */
+let noticeTimer = null;
+function showAdminNotice(){
+  let left = 30;
+  modal(`<div class="notice"><div class="nicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+    <h3>${L.adminT}</h3><p>${L.adminP}</p>
+    <button class="btn" id="nOk" style="width:100%" onclick="closeNotice()">${L.confirmBtn(left)}</button></div>`);
+  clearInterval(noticeTimer);
+  noticeTimer = setInterval(()=>{
+    const b = document.getElementById('nOk');
+    if (!b){ clearInterval(noticeTimer); return; }          // 已经关了或换成别的视窗
+    left--; if (left <= 0) { closeNotice(); return; }
+    b.textContent = L.confirmBtn(left);
+  }, 1000);
+}
+function closeNotice(){ clearInterval(noticeTimer); noticeTimer = null; if (document.getElementById('nOk')) closeModal(); }
+
 function doLogin(){
   const v = document.getElementById('pinIn').value;
-  call('checkPin', v).then(ok=>{ if(ok){ pin=v; lastAct=Date.now(); closeModal(); updateAdminUI(); toast(L.inMsg); } else toast(L.wrong); });
+  call('checkPin', v).then(ok=>{ if(ok){ pin=v; lastAct=Date.now(); closeModal(); updateAdminUI(); showAdminNotice(); } else toast(L.wrong); });
 }
 /* ===== 右上角选单 ===== */
 function toggleMenu(id, ev){
