@@ -1,15 +1,27 @@
 # Fu Yu Motor — Senarai Harga & Kalkulator Ansuran
 
-Internal mobile web page for motorcycle prices, stock and instalment calculation.
+🌐 **Website:** https://mimiworld-cloud.github.io/fuyu-motor/
 
-- Front end: `index.html` (GitHub Pages)
-- Back end / data: Google Sheet + Google Apps Script (Web app)
+Internal web page for motorcycle prices, stock and instalment calculation.
+Works on phone (mobile layout) and computer (desktop layout).
 
-## Setup
-1. Apps Script → Deploy → Manage deployments → copy the **Web app URL** (`https://script.google.com/macros/s/…/exec`).
-   The deployment must use **Execute as: Me** and **Who has access: Anyone**.
-2. Open `index.html`, find `const API_URL = '…'` and paste the Web app URL.
-3. Repo → Settings → Pages → Source: *Deploy from a branch* → Branch: `main` / `(root)` → Save.
-4. Open `https://<username>.github.io/<repo-name>/`.
+## How it works
+- **Front end:** `index.html` in this repo (GitHub Pages)
+- **Back end:** Google Apps Script Web app (reads/writes the Google Sheet)
+- **Data:** Google Sheet — tabs `摩托` (motorcycles), `颜色` (colours, stock, photos), `设定` (rates, shop name, password, brands)
 
-Data (motorcycles, colours, stock, prices, rates, password) lives in the Google Sheet, not in this repo.
+Data and the admin password live in the Google Sheet, **not** in this repo.
+
+## Update the website (look / layout)
+1. Click `index.html` → ✏️ Edit
+2. Cmd+A → paste the new code
+3. **Commit changes** → wait 1–2 minutes → refresh the website (Cmd+Shift+R)
+
+## Update the back end (Code.gs)
+1. Google Sheet → Extensions → Apps Script → replace `Code.gs` → Cmd+S
+2. Deploy → Manage deployments → ✏️ → Version: **New version** → Deploy
+   (Execute as: **Me**, Who has access: **Anyone**)
+
+## Back end URL
+Set in `index.html`:
+`const API_URL = 'https://script.google.com/macros/s/…/exec';`
