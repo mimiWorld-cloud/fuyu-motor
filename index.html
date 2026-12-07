@@ -196,6 +196,7 @@
   .btn.light{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
   .btn.red{background:#fff;color:var(--danger);border:1px solid #F2C4C4}
   .form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .form input:disabled,.form textarea:disabled{opacity:.55;cursor:not-allowed}
   .form input,.form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -206,6 +207,17 @@
   .notice .nicon svg{width:30px;height:30px}
   .notice h3{font-size:19px;margin:0 0 8px}
   .notice p{color:var(--muted);margin:0 0 18px;line-height:1.5}
+  .notice .nperm{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;margin:0 0 14px}
+  .ulist .urow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  .ulist .urow:last-child{border-bottom:1px solid var(--line)}
+  .uinfo{min-width:0}
+  .uperms{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .uact{display:flex;gap:6px;flex:0 0 auto}
+  .btn.sm{padding:8px 12px;font-size:13px}
+  .perms{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+  .form .pchk{display:flex;align-items:center;gap:10px;margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;cursor:pointer}
+  .form .pchk input{width:20px;height:20px;padding:0;accent-color:var(--accent);flex:0 0 auto}
+  .form .pchk.full{border-color:#BFDBFE;background:var(--accent-soft);font-weight:700}
   .box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
   .box h3{margin:0 0 6px}
   .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0F1B3DF2;color:#fff;padding:16px 22px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;max-width:82vw;z-index:60;display:none;box-shadow:0 12px 40px #0004;line-height:1.4}
@@ -316,7 +328,9 @@ const LANG = {
   BM: {
     search:'Cari model / jenama / warna', all:'Semua', inStock:'Ada stok sahaja',
     count:n=>n+' model', none:'Tiada motosikal dijumpai', noPhoto:'Tiada gambar', loading:'Memuatkan…',
-    units:'unit', out:'Habis stok', brandsT:'Jenama', editShort:'Edit', clearF:'Kosongkan', doneF:'Selesai', adminT:'Anda kini dalam mod Admin', adminP:'Semua perubahan akan terus disimpan ke Google Sheet. Ingat tekan "Keluar" selepas selesai.', confirmBtn:s=>'Faham ('+s+'s)', colours:n=>n+' warna', addColour:'+ Tambah warna', addShort:'Tambah', editColour:'Edit warna ini', delColour:'Padam warna ini', colourPhoto:'Gambar warna ini', photoKeep:'Biarkan kosong untuk kekalkan gambar sedia ada.', needColour:'Sila isi nama warna', lastColour:'Mesti ada sekurang-kurangnya 1 warna. Untuk buang semua, padam motosikal.', delColourQ:'Padam warna ini?', totalStock:'Jumlah semua warna', perColour:'Warna, stok & gambar diurus ikut warna (tekan "+" di bawah gambar).', stock:'Status stok', from:'Ansuran serendah', perMonth:'/bln',
+    units:'unit', out:'Habis stok', brandsT:'Jenama', editShort:'Edit', usersT:'Urus pengguna', addUser:'+ Tambah pengguna', editUser:'Edit pengguna', uName:'Nama pengguna', uPerms:'Kebenaran', noUsers:'Belum ada pengguna.', closeBtn:'Tutup', delUserQ:'Padam pengguna ini?', noPermTxt:'Hanya lihat', loggedAs:'Log masuk sebagai',
+    ownerNote:'Akaun utama: nama pengguna admin, kata laluan = 管理密码 dalam Google Sheet (tab 设定). Sentiasa Admin penuh.',
+    perm:{stock:'Ubah stok', price:'Ubah harga', info:'Ubah maklumat motosikal', colour:'Tambah / padam warna', add:'Tambah motosikal', delete:'Padam motosikal', admin:'Admin penuh (semua + urus pengguna)'}, clearF:'Kosongkan', doneF:'Selesai', adminT:'Anda kini dalam mod Admin', adminP:'Semua perubahan akan terus disimpan ke Google Sheet. Ingat tekan "Keluar" selepas selesai.', confirmBtn:s=>'Faham ('+s+'s)', colours:n=>n+' warna', addColour:'+ Tambah warna', addShort:'Tambah', editColour:'Edit warna ini', delColour:'Padam warna ini', colourPhoto:'Gambar warna ini', photoKeep:'Biarkan kosong untuk kekalkan gambar sedia ada.', needColour:'Sila isi nama warna', lastColour:'Mesti ada sekurang-kurangnya 1 warna. Untuk buang semua, padam motosikal.', delColourQ:'Padam warna ini?', totalStock:'Jumlah semua warna', perColour:'Warna, stok & gambar diurus ikut warna (tekan "+" di bawah gambar).', stock:'Status stok', from:'Ansuran serendah', perMonth:'/bln',
     est:'ANGGARAN BULANAN', color:'Warna', below:t=>t+'cc ke bawah', above:t=>'Lebih '+t+'cc',
     spec:'Lihat Spesifikasi', noSpec:'Spesifikasi belum diisi.', back:'← Kembali',
     calc:'Kalkulator Ansuran', deposit:'Deposit / Down Payment (RM)', depShort:'Deposit',
@@ -325,7 +339,7 @@ const LANG = {
     allYears:'Ansuran ikut tempoh (dengan deposit di atas)',
     note:'Kiraan: (Harga pinjaman − Deposit) × (1 + kadar setahun × tahun) ÷ bilangan bulan. Anggaran sahaja.',
     admin:'Urus', adminOn:'Keluar urus', abTitle:'Admin', abExit:'Keluar', autoOut:'Keluar mod pengurus secara automatik (tiada aktiviti)', login:'Log masuk pengurus', pass:'Kata laluan', loginBtn:'Log masuk',
-    cancel:'Batal', wrong:'Kata laluan salah', inMsg:'Mod pengurus aktif', outMsg:'Keluar dari mod pengurus',
+    cancel:'Batal', wrong:'Nama pengguna atau kata laluan salah', inMsg:'Mod pengurus aktif', outMsg:'Keluar dari mod pengurus',
     manage:'Urus motosikal ini', edit:'Edit maklumat / stok', upload:'Muat naik gambar', del:'Padam motosikal',
     editT:'Edit motosikal', addT:'Tambah motosikal', add:'+ Tambah motosikal',
     fBrand:'Jenama', fModel:'Model', fColor:'Warna', fPrice:'Harga tunai OTR (RM)', fLoan:'Harga pinjaman (RM)', fStock:'Stok (unit)', fSpec:'Spesifikasi',
@@ -338,7 +352,9 @@ const LANG = {
   ZH: {
     search:'搜索型号 / 品牌 / 颜色', all:'全部', inStock:'只看有货',
     count:n=>n+' 款', none:'没有找到摩托', noPhoto:'没有照片', loading:'载入中…',
-    units:'辆', out:'没货', brandsT:'品牌', editShort:'编辑', clearF:'清除', doneF:'完成', adminT:'你现在是管理模式', adminP:'所有改动会直接存进 Google 表格。完成后记得按「退出」。', confirmBtn:s=>'确认（'+s+' 秒）', colours:n=>n+' 种颜色', addColour:'+ 新增颜色', addShort:'新增', editColour:'编辑这个颜色', delColour:'删除这个颜色', colourPhoto:'这个颜色的照片', photoKeep:'不选照片就保留原本的。', needColour:'请填颜色名字', lastColour:'至少要留一个颜色。要整辆删除，请删除摩托。', delColourQ:'删除这个颜色？', totalStock:'全部颜色总共', perColour:'颜色、库存和照片请按照片下面的「+」按颜色管理。', stock:'库存', from:'月供低至', perMonth:'/月',
+    units:'辆', out:'没货', brandsT:'品牌', editShort:'编辑', usersT:'管理用户', addUser:'+ 新增用户', editUser:'编辑用户', uName:'用户名', uPerms:'权限', noUsers:'还没有用户。', closeBtn:'关闭', delUserQ:'删除这个用户？', noPermTxt:'只能看', loggedAs:'登入身份：',
+    ownerNote:'主账号：用户名 admin，密码 = Google 表格「设定」分页的管理密码，永远是完整管理员。',
+    perm:{stock:'改库存', price:'改价钱', info:'改车子资料', colour:'新增 / 删除颜色', add:'新增摩托', delete:'删除摩托', admin:'完整管理员（全部 + 管理用户）'}, clearF:'清除', doneF:'完成', adminT:'你现在是管理模式', adminP:'所有改动会直接存进 Google 表格。完成后记得按「退出」。', confirmBtn:s=>'确认（'+s+' 秒）', colours:n=>n+' 种颜色', addColour:'+ 新增颜色', addShort:'新增', editColour:'编辑这个颜色', delColour:'删除这个颜色', colourPhoto:'这个颜色的照片', photoKeep:'不选照片就保留原本的。', needColour:'请填颜色名字', lastColour:'至少要留一个颜色。要整辆删除，请删除摩托。', delColourQ:'删除这个颜色？', totalStock:'全部颜色总共', perColour:'颜色、库存和照片请按照片下面的「+」按颜色管理。', stock:'库存', from:'月供低至', perMonth:'/月',
     est:'每月估计', color:'颜色', below:t=>t+'cc以下', above:t=>t+'cc以上',
     spec:'查看规格', noSpec:'还没有填规格。', back:'← 返回',
     calc:'分期计算器', deposit:'头期 (RM)', depShort:'头期',
@@ -347,7 +363,7 @@ const LANG = {
     allYears:'各年数月供（以上头期）',
     note:'计算方式：（贷款价 − 头期）×（1 + 每年利率 × 年数）÷ 月数。仅供参考。',
     admin:'管理', adminOn:'退出管理', abTitle:'管理者', abExit:'退出', autoOut:'太久没操作，已自动退出管理模式', login:'管理者登入', pass:'管理密码', loginBtn:'登入',
-    cancel:'取消', wrong:'密码不对', inMsg:'已进入管理模式', outMsg:'已退出管理',
+    cancel:'取消', wrong:'用户名或密码不对', inMsg:'已进入管理模式', outMsg:'已退出管理',
     manage:'管理这辆车', edit:'编辑资料 / 库存', upload:'上传照片', del:'删除这辆车',
     editT:'编辑摩托', addT:'新增摩托', add:'+ 新增摩托',
     fBrand:'品牌', fModel:'型号', fColor:'颜色', fPrice:'现金价 OTR (RM)', fLoan:'贷款价 (RM)', fStock:'库存', fSpec:'规格',
@@ -360,7 +376,9 @@ const LANG = {
   EN: {
     search:'Search model / brand / colour', all:'All', inStock:'In stock only',
     count:n=>n+' models', none:'No motorcycles found', noPhoto:'No photo', loading:'Loading…',
-    units:'unit(s)', out:'Out of stock', brandsT:'Brands', editShort:'Edit', clearF:'Clear', doneF:'Done', adminT:'You are now in Admin mode', adminP:'All changes save straight to the Google Sheet. Remember to tap "Log out" when you are done.', confirmBtn:s=>'Confirm ('+s+'s)', colours:n=>n+' colours', addColour:'+ Add colour', addShort:'Add', editColour:'Edit this colour', delColour:'Delete this colour', colourPhoto:'Photo for this colour', photoKeep:'Leave empty to keep the current photo.', needColour:'Please enter the colour name', lastColour:'At least 1 colour is required. To remove everything, delete the motorcycle.', delColourQ:'Delete this colour?', totalStock:'All colours total', perColour:'Colour, stock & photos are managed per colour (tap "+" under the photo).', stock:'Stock', from:'From', perMonth:'/mth',
+    units:'unit(s)', out:'Out of stock', brandsT:'Brands', editShort:'Edit', usersT:'Manage users', addUser:'+ Add user', editUser:'Edit user', uName:'Username', uPerms:'Permissions', noUsers:'No users yet.', closeBtn:'Close', delUserQ:'Delete this user?', noPermTxt:'View only', loggedAs:'Signed in as',
+    ownerNote:'Main account: username admin, password = 管理密码 in the Google Sheet (设定 tab). Always a full admin.',
+    perm:{stock:'Edit stock', price:'Edit prices', info:'Edit motorcycle details', colour:'Add / delete colours', add:'Add motorcycles', delete:'Delete motorcycles', admin:'Full admin (everything + manage users)'}, clearF:'Clear', doneF:'Done', adminT:'You are now in Admin mode', adminP:'All changes save straight to the Google Sheet. Remember to tap "Log out" when you are done.', confirmBtn:s=>'Confirm ('+s+'s)', colours:n=>n+' colours', addColour:'+ Add colour', addShort:'Add', editColour:'Edit this colour', delColour:'Delete this colour', colourPhoto:'Photo for this colour', photoKeep:'Leave empty to keep the current photo.', needColour:'Please enter the colour name', lastColour:'At least 1 colour is required. To remove everything, delete the motorcycle.', delColourQ:'Delete this colour?', totalStock:'All colours total', perColour:'Colour, stock & photos are managed per colour (tap "+" under the photo).', stock:'Stock', from:'From', perMonth:'/mth',
     est:'MONTHLY ESTIMATE', color:'Colour', below:t=>t+'cc & below', above:t=>'Above '+t+'cc',
     spec:'View Specifications', noSpec:'No specifications yet.', back:'← Back',
     calc:'Instalment Calculator', deposit:'Down payment (RM)', depShort:'Down payment',
@@ -369,7 +387,7 @@ const LANG = {
     allYears:'Monthly by loan period (with down payment above)',
     note:'Formula: (Loan price − Down payment) × (1 + yearly rate × years) ÷ months. Estimate only.',
     admin:'Manage', adminOn:'Exit manage', abTitle:'Admin', abExit:'Log out', autoOut:'Left manager mode automatically (no activity)', login:'Manager login', pass:'Password', loginBtn:'Log in',
-    cancel:'Cancel', wrong:'Wrong password', inMsg:'Manager mode on', outMsg:'Left manager mode',
+    cancel:'Cancel', wrong:'Wrong username or password', inMsg:'Manager mode on', outMsg:'Left manager mode',
     manage:'Manage this motorcycle', edit:'Edit details / stock', upload:'Upload photos', del:'Delete motorcycle',
     editT:'Edit motorcycle', addT:'Add motorcycle', add:'+ Add motorcycle',
     fBrand:'Brand', fModel:'Model', fColor:'Colour', fPrice:'Cash price OTR (RM)', fLoan:'Loan price (RM)', fStock:'Stock (units)', fSpec:'Specifications',
@@ -399,6 +417,10 @@ function pickLang(code, remember){
 
 let S = {}, M = [], filterBrand = '', onlyStock = false;
 let pin = null, cur = null, depo = 0, yrs = null, photoIdx = 0, vIdx = 0;
+let user = null;   // 登入的人：{name, perms:[...], full}
+/* 权限：stock 改库存 / price 改价钱 / info 改车子资料 / colour 颜色 / add 新增摩托 / delete 删除摩托 / admin 完整管理员 */
+function can(p){ return !!(pin && user && (user.full || (user.perms||[]).indexOf(p) >= 0)); }
+function canEdit(){ return can('stock') || can('price') || can('info'); }
 const photoCache = {};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -535,7 +557,7 @@ function renderList(){
   if (!list.length){ el.innerHTML = `<div class="empty">${L.none}</div>`; return; }
   el.innerHTML = `<div class="count">${L.count(list.length)}</div><div class="grid">` + list.map(m=>{
     const p = plan(m), cp = coverPhoto(m), nv = (m.vars||[]).length;
-    return `<div class="card" onclick="openDetail(${m.row})">${pin?`<button class="mini-e" title="${L.editShort}" onclick="event.stopPropagation();editMotor(${m.row})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button><button class="mini-x" title="${L.del}" onclick="event.stopPropagation();delMotor(${m.row})">✕</button>`:''}
+    return `<div class="card" onclick="openDetail(${m.row})">${canEdit()?`<button class="mini-e" title="${L.editShort}" onclick="event.stopPropagation();editMotor(${m.row})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>`:''}${can('delete')?`<button class="mini-x" title="${L.del}" onclick="event.stopPropagation();delMotor(${m.row})">✕</button>`:''}
       <div class="ph" data-photo="${cp?esc(JSON.stringify(cp)):''}">${cp?'…':L.noPhoto}</div>
       <div class="cbody">
         <div class="brand">${esc(m.brand)} · ${m.cc}cc</div>
@@ -600,9 +622,9 @@ function renderDetail(){
   const v = vs[vIdx];                       // 目前选的颜色（没有分颜色就是 undefined）
   const mainP = v ? v.photos[0] : m.photos[photoIdx];
   const thumbs = vs.length
-    ? vs.map((x,i)=>`<button class="vthumb ${i===vIdx?'on':''}" onclick="pickVar(${i})">${pin?`<span class="mini-x" title="${L.delColour}" onclick="event.stopPropagation();delVar(${i})">✕</span>`:''}<div class="im" data-vi="${i}">${x.photos.length?'':L.noPhoto}</div><div class="nm">${esc(x.name)}</div><div class="st ${x.stock>0?'':'out'}">${x.stock>0?(x.stock+' '+L.units):L.out}</div></button>`).join('')
-    : m.photos.map((ph,i)=>`<button class="thumb ${i===photoIdx?'on':''}" onclick="pickPhoto(${i})" data-t="${i}">${pin&&ph.drive?`<span class="x" onclick="event.stopPropagation();delPhoto('${ph.drive}')">✕</span>`:''}</button>`).join('');
-  const addTile = pin ? `<button class="vthumb add" onclick="openVarForm(-1)"><div class="im">+</div><div class="nm">${L.addShort}</div></button>` : '';
+    ? vs.map((x,i)=>`<button class="vthumb ${i===vIdx?'on':''}" onclick="pickVar(${i})">${can('colour')?`<span class="mini-x" title="${L.delColour}" onclick="event.stopPropagation();delVar(${i})">✕</span>`:''}<div class="im" data-vi="${i}">${x.photos.length?'':L.noPhoto}</div><div class="nm">${esc(x.name)}</div><div class="st ${x.stock>0?'':'out'}">${x.stock>0?(x.stock+' '+L.units):L.out}</div></button>`).join('')
+    : m.photos.map((ph,i)=>`<button class="thumb ${i===photoIdx?'on':''}" onclick="pickPhoto(${i})" data-t="${i}">${can('colour')&&ph.drive?`<span class="x" onclick="event.stopPropagation();delPhoto('${ph.drive}')">✕</span>`:''}</button>`).join('');
+  const addTile = can('colour') ? `<button class="vthumb add" onclick="openVarForm(-1)"><div class="im">+</div><div class="nm">${L.addShort}</div></button>` : '';
   const colourName = v ? v.name : (m.color||'-');
   const stockNow = v ? v.stock : m.stock;
   const yearsBtns = Array.from({length:p.max},(_,i)=>i+1)
@@ -613,7 +635,7 @@ function renderDetail(){
       <div class="mainph" id="mainph">${mainP?'…':L.noPhoto}</div>
       <div class="thumbs">${thumbs}${addTile}</div>
       <div class="sub" style="margin-top:14px;font-weight:700;letter-spacing:.1em">${esc(m.brand).toUpperCase()}</div>
-      <div class="titleline"><h2>${esc(m.model)}</h2>${pin?`<button class="editbtn" onclick="openForm(cur)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${L.editShort}</button>`:''}</div>
+      <div class="titleline"><h2>${esc(m.model)}</h2>${canEdit()?`<button class="editbtn" onclick="openForm(cur)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${L.editShort}</button>`:''}</div>
       <div class="sub">${L.color}: ${esc(colourName)} · ${m.cc}cc · ${p.label}</div>
       <div class="row">${L.cash}<span class="pill">RM ${rm(m.price)}</span></div>
       <div class="row">${L.loanP}<span class="pill">RM ${rm(lp(m))}</span></div>
@@ -671,21 +693,24 @@ const ADMIN_IDLE_MINUTES = 10;
 let lastAct = Date.now();
 ['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev, ()=>{ lastAct = Date.now(); }, true));
 setInterval(()=>{
-  if (pin && Date.now() - lastAct > ADMIN_IDLE_MINUTES*60*1000){ pin=null; closeModal(); updateAdminUI(); toast(L.autoOut); }
+  if (pin && Date.now() - lastAct > ADMIN_IDLE_MINUTES*60*1000){ pin=null; user=null; closeModal(); updateAdminUI(); toast(L.autoOut); }
 }, 20000);
 
 function toggleAdmin(){
-  if (pin){ pin=null; closeModal(); updateAdminUI(); toast(L.outMsg); return; }
-  modal(`<h3>${L.login}</h3><div class="form"><label>${L.pass}</label><input id="pinIn" type="password" autocomplete="off"></div>
+  if (pin){ pin=null; user=null; closeModal(); updateAdminUI(); toast(L.outMsg); return; }
+  modal(`<h3>${L.login}</h3><div class="form"><label>${L.uName}</label><input id="userIn" autocomplete="username" autocapitalize="none" spellcheck="false"><label>${L.pass}</label><input id="pinIn" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <div class="actions"><button class="btn" onclick="doLogin()">${L.loginBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
-  setTimeout(()=>document.getElementById('pinIn').focus(),50);
+  setTimeout(()=>document.getElementById('userIn').focus(),50);
 }
 /* 进入管理模式的提醒：按确认关掉，或 30 秒后自动关 */
 let noticeTimer = null;
 function showAdminNotice(){
   let left = 30;
   modal(`<div class="notice"><div class="nicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
-    <h3>${L.adminT}</h3><p>${L.adminP}</p>
+    <h3>${L.adminT}</h3>
+    <p style="margin-bottom:8px">${L.loggedAs} <b style="color:var(--ink)">${esc((user&&user.name)||'Admin')}</b></p>
+    <p class="nperm">${esc(permText(user&&user.full?['admin']:(user&&user.perms)))}</p>
+    <p>${L.adminP}</p>
     <button class="btn" id="nOk" style="width:100%" onclick="closeNotice()">${L.confirmBtn(left)}</button></div>`);
   clearInterval(noticeTimer);
   noticeTimer = setInterval(()=>{
@@ -698,8 +723,9 @@ function showAdminNotice(){
 function closeNotice(){ clearInterval(noticeTimer); noticeTimer = null; if (document.getElementById('nOk')) closeModal(); }
 
 function doLogin(){
-  const v = document.getElementById('pinIn').value;
-  call('checkPin', v).then(ok=>{ if(ok){ pin=v; lastAct=Date.now(); closeModal(); updateAdminUI(); showAdminNotice(); } else toast(L.wrong); });
+  const v = { user: document.getElementById('userIn').value.trim(), pass: document.getElementById('pinIn').value };
+  if (!v.user || !v.pass) { toast(L.wrong); return; }
+  call('checkPin', v).then(ok=>{ if(ok){ pin=v; user=(typeof ok==='object')?ok:{name:'Admin',perms:[],full:true}; lastAct=Date.now(); closeModal(); updateAdminUI(); showAdminNotice(); } else toast(L.wrong); });
 }
 /* ===== 右上角选单 ===== */
 function toggleMenu(id, ev){
@@ -714,22 +740,63 @@ document.addEventListener('click', closeMenus);
 function renderMainMenu(){
   const items = [];
   items.push(`<button onclick="closeMenus(); toggleAdmin()"><span>${pin ? L.adminOn : L.admin}</span>${pin?'<span class="tick">●</span>':''}</button>`);
-  if (pin) items.push(`<button onclick="closeMenus(); openForm(null)"><span>${L.add}</span></button>`);
+  if (can('add')) items.push(`<button onclick="closeMenus(); openForm(null)"><span>${L.add}</span></button>`);
+  if (can('admin')) items.push(`<button onclick="closeMenus(); openUsers()"><span>${L.usersT}</span></button>`);
   document.getElementById('mainMenu').innerHTML = items.join('');
 }
 
 function updateAdminUI(skipRender){
   document.body.classList.toggle('is-admin', !!pin);
-  document.querySelectorAll('.abTitle').forEach(e=>e.textContent = L.abTitle);
+  document.querySelectorAll('.abTitle').forEach(e=>e.textContent = (user && user.name) || L.abTitle);
   document.querySelectorAll('.abExit').forEach(e=>e.textContent = L.abExit);
   if (M.length) renderList();
   document.getElementById('menuBtn').classList.toggle('on', !!pin);
   renderMainMenu();
-  document.getElementById('addBtn').style.display = pin ? 'block' : 'none';
+  document.getElementById('addBtn').style.display = can('add') ? 'block' : 'none';
   if (cur && !skipRender) renderDetail();
 }
+/* ===== 管理用户（只有完整管理员） ===== */
+const PERM_KEYS = ['stock','price','info','colour','add','delete','admin'];
+let USERS = [];
+function permText(ps){ ps = ps||[]; return ps.indexOf('admin')>=0 ? L.perm.admin : (ps.map(p=>L.perm[p]).join(' · ') || L.noPermTxt); }
+function openUsers(){ call('listUsers', pin).then(list=>{ USERS = list || []; renderUsers(); }); }
+function renderUsers(){
+  modal(`<h3>${L.usersT}</h3><p class="note" style="margin-top:0">${L.ownerNote}</p>
+    <div class="ulist">${USERS.map((u,i)=>`<div class="urow"><div class="uinfo"><b>${esc(u.name)}</b><div class="uperms">${esc(permText(u.perms))}</div></div>
+      <div class="uact"><button class="btn light sm" onclick="openUserForm(${i})">${L.editShort}</button><button class="btn red sm" onclick="delUser(${i})">✕</button></div></div>`).join('') || `<p class="note">${L.noUsers}</p>`}</div>
+    <div class="actions"><button class="btn" onclick="openUserForm(-1)">${L.addUser}</button><button class="btn light" onclick="closeModal()">${L.closeBtn}</button></div>`);
+}
+function openUserForm(i){
+  const u = i>=0 ? USERS[i] : {name:'', password:'', perms:['stock']};
+  modal(`<h3>${i>=0 ? L.editUser : L.addUser.replace('+ ','')}</h3><div class="form">
+    <label>${L.uName}</label><input id="u_name" value="${esc(u.name)}">
+    <label>${L.pass}</label><input id="u_pass" value="${esc(u.password)}" autocomplete="off">
+    <label>${L.uPerms}</label>
+    <div class="perms">${PERM_KEYS.map(k=>`<label class="pchk ${k==='admin'?'full':''}"><input type="checkbox" value="${k}" ${(u.perms||[]).indexOf(k)>=0?'checked':''} onchange="permToggle()"><span>${L.perm[k]}</span></label>`).join('')}</div>
+  </div><div class="actions"><button class="btn" id="uSave" onclick="saveUserForm(${i})">${L.save}</button><button class="btn light" onclick="renderUsers()">${L.cancel}</button></div>`);
+  permToggle();
+}
+// 勾了「完整管理员」= 全部权限，其他格子自动勾上并锁住
+function permToggle(){
+  const a = document.querySelector('.pchk input[value="admin"]');
+  document.querySelectorAll('.pchk input').forEach(x=>{ if (x.value!=='admin'){ x.disabled = a.checked; if (a.checked) x.checked = true; } });
+}
+function saveUserForm(i){
+  const perms = [...document.querySelectorAll('.pchk input:checked')].map(x=>x.value);
+  const body = { row: i>=0 ? USERS[i].row : 0, name: document.getElementById('u_name').value, password: document.getElementById('u_pass').value,
+                 perms: perms.indexOf('admin')>=0 ? ['admin'] : perms };
+  const b = document.getElementById('uSave'); b.disabled = true; b.textContent = L.saving;
+  call('saveUser', pin, body).then(()=>{ toast(L.saved); openUsers(); }).catch(()=>{ b.disabled=false; b.textContent=L.save; });
+}
+function delUser(i){
+  modal(`<h3>${L.delUserQ}</h3><p>${esc(USERS[i].name)}</p>
+    <div class="actions"><button class="btn red" onclick="confirmDelUser(${USERS[i].row})">${L.delBtn}</button><button class="btn light" onclick="renderUsers()">${L.cancel}</button></div>`);
+}
+function confirmDelUser(row){ call('deleteUser', pin, row).then(()=>{ toast(L.deleted); openUsers(); }); }
+
 function editMotor(row){ openDetail(row); if (cur) openForm(cur); }
 function adminBlock(){
+  if (!canEdit()) return '';
   return `<div class="admin"><h4>${L.manage}</h4>
     <div class="actions" style="margin-top:0">
       <button class="btn" onclick="openForm(cur)">${L.edit}</button>
@@ -769,16 +836,18 @@ function delVar(i){
 function confirmDelVar(vrow){ call('deleteVariant', pin, vrow).then(()=>{ closeModal(); vIdx = 0; toast(L.deleted); load(); }); }
 function openForm(m){
   const v = m || {brand:'',model:'',color:'',cc:'',price:'',loanPrice:'',stock:1,spec:''};
+  // 修改时：没有权限的格子锁起来（新增摩托时全部可以填）
+  const dI = m && !can('info') ? 'disabled' : '', dP = m && !can('price') ? 'disabled' : '', dS = m && !can('stock') ? 'disabled' : '';
   modal(`<h3>${m?L.editT:L.addT}</h3><div class="form">
-    <div class="two"><div><label>${L.fBrand}</label><input id="f_brand" list="brandOpts" autocomplete="off" value="${esc(v.brand)}"><datalist id="brandOpts">${(S.brands||[]).map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
-    <div><label>CC</label><input id="f_cc" type="number" inputmode="numeric" value="${esc(v.cc)}"></div></div>
-    <label>${L.fModel}</label><input id="f_model" value="${esc(v.model)}">
+    <div class="two"><div><label>${L.fBrand}</label><input id="f_brand" list="brandOpts" autocomplete="off" value="${esc(v.brand)}" ${dI}><datalist id="brandOpts">${(S.brands||[]).map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+    <div><label>CC</label><input id="f_cc" type="number" inputmode="numeric" value="${esc(v.cc)}" ${dI}></div></div>
+    <label>${L.fModel}</label><input id="f_model" value="${esc(v.model)}" ${dI}>
     <div style="${(v.vars||[]).length?'display:none':''}"><label>${L.fColor}</label><input id="f_color" value="${esc(v.color)}"></div>
-    <div class="two"><div><label>${L.fPrice}</label><input id="f_price" type="number" inputmode="decimal" value="${esc(v.price)}"></div>
-    <div><label>${L.fLoan}</label><input id="f_loan" type="number" inputmode="decimal" value="${esc(v.loanPrice||'')}"></div></div>
+    <div class="two"><div><label>${L.fPrice}</label><input id="f_price" type="number" inputmode="decimal" value="${esc(v.price)}" ${dP}></div>
+    <div><label>${L.fLoan}</label><input id="f_loan" type="number" inputmode="decimal" value="${esc(v.loanPrice||'')}" ${dP}></div></div>
     <div class="two" style="${(v.vars||[]).length?'display:none':''}"><div><label>${L.fStock}</label><input id="f_stock" type="number" inputmode="numeric" value="${esc(v.stock)}"></div></div>
-    ${(v.vars||[]).length?`<label>${L.fStock}</label>${v.vars.map((x,i)=>`<div class="stockrow"><span>${esc(x.name)}</span><input id="vs_${i}" type="number" inputmode="numeric" min="0" value="${esc(x.stock)}"></div>`).join('')}`:''}
-    <label>${L.fSpec}</label><textarea id="f_spec" rows="4">${esc(v.spec)}</textarea>
+    ${(v.vars||[]).length?`<label>${L.fStock}</label>${v.vars.map((x,i)=>`<div class="stockrow"><span>${esc(x.name)}</span><input id="vs_${i}" type="number" inputmode="numeric" min="0" value="${esc(x.stock)}" ${dS}></div>`).join('')}`:''}
+    <label>${L.fSpec}</label><textarea id="f_spec" rows="4" ${dI}>${esc(v.spec)}</textarea>
     ${m?'':`<label>${L.colourPhoto}</label><input id="f_photo" type="file" accept="image/${'*'}">`}
   </div><div class="actions"><button class="btn" id="saveBtn" onclick="saveForm(${m?m.row:0}, '${m?esc(m.id):''}')">${L.save}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
 }
@@ -790,9 +859,10 @@ function saveForm(row, id){
   const b = document.getElementById('saveBtn'); b.disabled = true; b.textContent = L.saving;
   const pf = !row && document.getElementById('f_photo') ? document.getElementById('f_photo').files[0] : null;
   const vs = row && cur && cur.row===row ? (cur.vars||[]) : [];
-  const stocks = vs.map((x,i)=>({vrow:x.vrow, stock:document.getElementById('vs_'+i).value}));
+  const stocks = can('stock') ? vs.map((x,i)=>({vrow:x.vrow, stock:document.getElementById('vs_'+i).value})) : [];
+  const doMotor = !row || can('info') || can('price');     // 只能改库存的人，不用存车子资料
   (pf ? resize(pf) : Promise.resolve(null))
-    .then(data=> call('saveMotor', pin, {row, id, brand:g('brand'), model:g('model'), color:g('color'), cc:g('cc'), price:g('price'), loanPrice:g('loan'), stock:g('stock'), spec:g('spec'), dataUrl:data}))
+    .then(data=> !doMotor ? row : call('saveMotor', pin, {row, id, brand:g('brand'), model:g('model'), color:g('color'), cc:g('cc'), price:g('price'), loanPrice:g('loan'), stock:g('stock'), spec:g('spec'), dataUrl:data}))
     .then(newRow=> stocks.length ? call('saveStocks', pin, stocks).then(()=>newRow) : newRow)
     .then(newRow=>{ closeModal(); toast(L.saved); return load().then(()=>{ if(!row) openDetail(newRow); }); })
     .catch(()=>{ b.disabled=false; b.textContent=L.save; });
