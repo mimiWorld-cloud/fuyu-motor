@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0F1B3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Fu Yu Motor</title>
+<style>
+  /* ===== 颜色：想换颜色就改这里 ===== */
+  :root{
+    --accent:#1D4ED8;      /* 点缀色（深蓝）：选中按钮、月供数字、主要按钮 */
+    --accent-dark:#1E40AF;
+    --accent-soft:#EEF2FF; /* 很浅的蓝：库存标签、选中的行 */
+    --on-accent:#FFFFFF;   /* 蓝色按钮上的字 */
+    --ink:#111111;         /* 主要文字（接近黑） */
+    --bg:#F7F7F8;          /* 背景（很浅的灰） */
+    --soft:#F3F4F6;        /* 浅灰小块（价钱行、输入框） */
+    --navy:#0F1B3D;        /* 深海军蓝（上方横条、详情页顶部） */
+    --card:#FFFFFF;
+    --muted:#6B7280;
+    --line:#E5E7EB;
+    --danger:#C62828;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+  button,input,select,textarea{font:inherit;color:inherit}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--navy) 0%,#1B2F66 100%);color:#fff;padding:14px 16px 14px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:19px;margin:0}
+  .tools{display:flex;gap:6px;margin-left:auto;align-items:center;flex:0 0 auto}
+  .dd{position:relative}
+  .icon{width:36px;height:36px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .icon svg{width:20px;height:20px}
+  .icon.on{background:#fff;color:var(--navy);border-color:#fff}
+  .menu{position:absolute;right:0;top:46px;min-width:190px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #0003;padding:6px;display:none;z-index:50}
+  .menu.open{display:block}
+  .menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;font-size:15px;cursor:pointer}
+  .menu button:hover{background:var(--bg)}
+  .menu .tick{color:var(--accent-dark);font-weight:800}
+  .menu .sep{height:1px;background:var(--line);margin:4px 6px}
+  .langs{display:none}.lg{background:transparent;border:1px solid #ffffff44;color:#fff;border-radius:999px;padding:4px 9px;font-size:12px}.lg.on{background:#fff;color:var(--ink)}
+  .adminbtn{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+  .adminbtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .search{margin-top:10px;width:100%;border:0;border-radius:12px;padding:11px 14px;font-size:16px;background:#fff;color:var(--ink);outline:none}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+  .chip{white-space:nowrap;border:1px solid #ffffff33;background:transparent;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+  .chip .n{font-size:11px;opacity:.65;margin-left:2px;font-weight:600}
+  .chip.zero{opacity:.55}
+  .chip.on{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
+  main{padding:14px 16px 90px;max-width:720px;margin:0 auto}
+  .count{font-size:13px;color:var(--muted);margin:0 2px 10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;box-shadow:0 1px 2px #1018280d;transition:transform .15s,box-shadow .15s}
+  .card:active{transform:scale(.98)}
+  .card:hover{box-shadow:0 6px 16px #10182814}
+  .ph{aspect-ratio:4/3;background:#EEF1F5;display:flex;align-items:center;justify-content:center;color:#98A2B3;font-size:12px;overflow:hidden}
+  .ph{position:relative}
+  .fitbg{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(22px) saturate(1.1)}
+  .fitimg{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+  .cbody{padding:10px 11px 12px;display:flex;flex-direction:column;gap:3px}
+  .brand{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .model{font-weight:700;font-size:15px;line-height:1.25}
+  .price{font-size:13px;color:var(--muted)}
+  .from{font-weight:800;font-size:16px;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:7px 9px;margin-top:4px;display:flex;flex-direction:column;line-height:1.25}
+  .from small{font-size:11px;font-weight:600;color:var(--accent-dark);opacity:.8}
+  .from .per2{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);align-self:flex-start;margin-top:3px}
+  .badge.out{background:#FCE4E4;color:var(--danger)}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  /* ===== 管理模式：标题下面显示「管理者」+ 退出 ===== */
+  .titlebox{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;flex:1}
+  .titlebox h1{letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .adminline{display:none;align-items:center;gap:5px;flex:0 0 auto}
+  body.is-admin .adminline{display:flex}
+  .adminline .tag{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap}
+  .adminline .tag i{width:7px;height:7px;border-radius:99px;background:#4ADE80;display:inline-block}
+  .adminline button{border:0;background:#fff;color:var(--navy);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .bar .adminline{margin-left:auto}
+  .bar .adminline .tag{background:var(--accent-soft);border-color:#C7D2FE;color:var(--accent-dark)}
+  .bar .adminline button{background:var(--navy);color:#fff}
+  .fab{position:fixed;right:16px;bottom:20px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 6px 18px #0003}
+
+  /* 详情页 */
+  .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;display:none}
+  .sheet.open{display:block}
+  .bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 16px;z-index:2}
+  .back{border:0;background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;border:1px solid var(--line)}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 40px}
+  .hero{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px;background-image:linear-gradient(160deg,var(--navy) 0%,#1E3A8A 100%);background-size:100% 230px;background-repeat:no-repeat}
+  .hero .label{font-size:11px;font-weight:700;letter-spacing:.14em;color:#C7D2FE}
+  .mainph{margin-top:10px;background:#fff;box-shadow:0 8px 24px #0f1b3d26;border-radius:16px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#98A2B3;font-size:13px}
+  .mainph{position:relative}
+  .thumbs{display:flex;gap:10px;margin-top:4px;padding:8px 6px 2px 0;overflow-x:auto}
+  .thumb{position:relative;width:64px;height:52px;border-radius:10px;background:var(--soft);border:2px solid transparent;flex:0 0 auto;overflow:hidden;padding:0}
+  .thumb.on{border-color:var(--accent)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .vthumb{flex:0 0 auto;width:76px;border:0;background:transparent;padding:0;cursor:pointer;text-align:center;color:var(--ink)}
+  .vthumb .im{width:76px;height:58px;border-radius:12px;background:var(--soft);border:2px solid transparent;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
+  .vthumb.on .im{border-color:var(--accent)}
+  .vthumb .im img{width:100%;height:100%;object-fit:cover}
+  .vthumb .nm{font-size:12px;margin-top:4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vthumb.on .nm{color:var(--accent)}
+  .vthumb .st{font-size:10px;color:var(--muted)}
+  .vthumb .st.out{color:var(--danger)}
+  .vthumb.add .im{background:#fff;border:2px dashed #C7D2FE;color:var(--accent);font-size:28px;font-weight:300}
+  .vthumb.add .nm{color:var(--accent)}
+  .vthumb{position:relative}
+  .mini-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:999px;background:#fff;color:var(--danger);border:1px solid #F2C4C4;font-size:12px;line-height:20px;text-align:center;font-weight:700;box-shadow:0 2px 6px #0002;cursor:pointer;z-index:2;padding:0}
+  .card{position:relative}
+  .card .mini-x{top:8px;right:8px;width:28px;height:28px;line-height:26px;font-size:14px}
+  .stockrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+  .stockrow span{font-weight:600}
+  .stockrow input{width:110px !important}
+  .tot{font-size:12px;color:var(--muted);margin:6px 2px 0}
+  .thumb .x{position:absolute;top:0;right:0;background:var(--danger);color:#fff;font-size:11px;line-height:1;padding:3px 5px;border-bottom-left-radius:8px}
+  .hero h2{margin:14px 0 2px;font-size:24px}
+  .hero .sub{font-size:14px;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:600}
+  .pill{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700}
+  details.spec{background:var(--soft);border-radius:12px;margin-top:10px;padding:12px 14px}
+  details.spec summary{font-weight:600;cursor:pointer}
+  details.spec p{white-space:pre-wrap;margin:10px 0 0;font-size:14px}
+
+  .calc{background:#fff;border-radius:20px;padding:18px;margin-top:14px;border:1px solid var(--line)}
+  .calc h3{margin:0 0 12px;font-size:16px}
+  .fld{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+  .money span{font-weight:700;color:var(--muted)}
+  .money input{border:0;background:transparent;padding:12px 8px;font-size:18px;width:100%;outline:none}
+  .years{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .yr{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 0;width:calc((100% - 48px)/7);min-width:40px;font-weight:700}
+  .yr.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .big{margin:16px 0 10px;display:flex;align-items:baseline;gap:6px;background:var(--accent-soft);border-radius:16px;padding:14px 16px}
+  .big .rm{font-size:20px;font-weight:700}
+  .big .v{font-size:46px;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+  .big .per{font-size:16px;color:var(--muted)}
+  .lines div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .lines div b{font-weight:700}
+  table.all{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+  table.all th,table.all td{padding:8px 6px;border-top:1px solid var(--line);text-align:right}
+  table.all th:first-child,table.all td:first-child{text-align:left}
+  table.all td:last-child{white-space:nowrap}
+  table.all tr.sel td{background:var(--accent-soft);font-weight:700}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* 管理表单 / 弹窗 */
+  .admin{background:#fff;border:1px dashed var(--accent-dark);border-radius:16px;padding:14px;margin-top:14px}
+  .admin h4{margin:0 0 10px}
+  .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--accent);color:#fff}
+  .btn.light{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+  .btn.red{background:#fff;color:var(--danger);border:1px solid #F2C4C4}
+  .form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .form input,.form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .modal{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+  .box h3{margin:0 0 6px}
+  .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0F1B3DF2;color:#fff;padding:16px 22px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;max-width:82vw;z-index:60;display:none;box-shadow:0 12px 40px #0004;line-height:1.4}
+  .loading{text-align:center;padding:60px 0;color:var(--muted)}
+  @media(min-width:600px){.grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="titlebox"><h1 id="shop"></h1><div class="adminline"><span class="tag"><i></i><span class="abTitle"></span></span><button class="abExit" onclick="toggleAdmin()"></button></div></div>
+    <div class="tools">
+      <div class="dd">
+        <button class="icon" id="langBtn" aria-label="Language" onclick="toggleMenu('langMenu', event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg>
+        </button>
+        <div class="menu" id="langMenu"></div>
+      </div>
+      <div class="dd">
+        <button class="icon" id="menuBtn" aria-label="Menu" onclick="toggleMenu('mainMenu', event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg>
+        </button>
+        <div class="menu" id="mainMenu"></div>
+      </div>
+    </div>
+  </div>
+  <input class="search" id="q" oninput="renderList()">
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <div id="list" class="loading"></div>
+</main>
+<button class="fab" id="addBtn" style="display:none" onclick="openForm(null)"></button>
+
+<div class="sheet" id="detail">
+  <div class="bar"><button class="back" id="backBtn" onclick="closeDetail()"></button><div class="adminline"><span class="tag"><i></i><span class="abTitle"></span></span><button class="abExit" onclick="toggleAdmin()"></button></div></div>
+  <div class="wrap" id="dBody"></div>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="mBox"></div></div>
+<div class="toast" id="toast"></div>
+
+
+<script>
+/* =================================================================
+   网页上的所有文字（3 种语言）。想改字，只改引号 '...' 里面的内容。
+   BM = 马来文，ZH = 中文，EN = 英文
+   ================================================================= */
+const LANG = {
+  BM: {
+    search:'Cari model / jenama / warna', all:'Semua', inStock:'Ada stok sahaja',
+    count:n=>n+' model', none:'Tiada motosikal dijumpai', noPhoto:'Tiada gambar', loading:'Memuatkan…',
+    units:'unit', out:'Habis stok', colours:n=>n+' warna', addColour:'+ Tambah warna', addShort:'Tambah', editColour:'Edit warna ini', delColour:'Padam warna ini', colourPhoto:'Gambar warna ini', photoKeep:'Biarkan kosong untuk kekalkan gambar sedia ada.', needColour:'Sila isi nama warna', lastColour:'Mesti ada sekurang-kurangnya 1 warna. Untuk buang semua, padam motosikal.', delColourQ:'Padam warna ini?', totalStock:'Jumlah semua warna', perColour:'Warna, stok & gambar diurus ikut warna (tekan "+" di bawah gambar).', stock:'Status stok', from:'Ansuran serendah', perMonth:'/bln',
+    est:'ANGGARAN BULANAN', color:'Warna', below:t=>t+'cc ke bawah', above:t=>'Lebih '+t+'cc',
+    spec:'Lihat Spesifikasi', noSpec:'Spesifikasi belum diisi.', back:'← Kembali',
+    calc:'Kalkulator Ansuran', deposit:'Deposit / Down Payment (RM)', depShort:'Deposit',
+    years:'Tempoh pinjaman', maxY:n=>'(maks '+n+' tahun)', cash:'Harga Tunai (OTR)', loanP:'Harga Pinjaman (Loan)', otr:'OTR', lo:'Loan', loan:'Jumlah pinjaman',
+    rate:'Kadar faedah', total:'Jumlah bayaran balik', months:'Bilangan bulan', yr:'tahun', mo:'bulan',
+    allYears:'Ansuran ikut tempoh (dengan deposit di atas)',
+    note:'Kiraan: (Harga pinjaman − Deposit) × (1 + kadar setahun × tahun) ÷ bilangan bulan. Anggaran sahaja.',
+    admin:'Urus', adminOn:'Keluar urus', abTitle:'Admin', abExit:'Keluar', autoOut:'Keluar mod pengurus secara automatik (tiada aktiviti)', login:'Log masuk pengurus', pass:'Kata laluan', loginBtn:'Log masuk',
+    cancel:'Batal', wrong:'Kata laluan salah', inMsg:'Mod pengurus aktif', outMsg:'Keluar dari mod pengurus',
+    manage:'Urus motosikal ini', edit:'Edit maklumat / stok', upload:'Muat naik gambar', del:'Padam motosikal',
+    editT:'Edit motosikal', addT:'Tambah motosikal', add:'+ Tambah motosikal',
+    fBrand:'Jenama', fModel:'Model', fColor:'Warna', fPrice:'Harga tunai OTR (RM)', fLoan:'Harga pinjaman (RM)', fStock:'Stok (unit)', fSpec:'Spesifikasi',
+    afterSave:'Selepas simpan, tekan "Muat naik gambar" di halaman motosikal.',
+    save:'Simpan', saving:'Menyimpan…', needModel:'Sila isi model', needCC:'Sila isi CC (untuk kadar faedah)',
+    saved:'Disimpan', delQ:'Padam motosikal ini?', delWarn:'akan dipadam dari Google Sheet.', delBtn:'Padam',
+    deleted:'Dipadam', uploading:(i,n)=>'Memuat naik '+i+'/'+n+'…', uploaded:'Gambar dimuat naik',
+    delPhotoQ:'Padam gambar ini?', photoDel:'Gambar dipadam', err:'Ralat berlaku'
+  },
+  ZH: {
+    search:'搜索型号 / 品牌 / 颜色', all:'全部', inStock:'只看有货',
+    count:n=>n+' 款', none:'没有找到摩托', noPhoto:'没有照片', loading:'载入中…',
+    units:'辆', out:'没货', colours:n=>n+' 种颜色', addColour:'+ 新增颜色', addShort:'新增', editColour:'编辑这个颜色', delColour:'删除这个颜色', colourPhoto:'这个颜色的照片', photoKeep:'不选照片就保留原本的。', needColour:'请填颜色名字', lastColour:'至少要留一个颜色。要整辆删除，请删除摩托。', delColourQ:'删除这个颜色？', totalStock:'全部颜色总共', perColour:'颜色、库存和照片请按照片下面的「+」按颜色管理。', stock:'库存', from:'月供低至', perMonth:'/月',
+    est:'每月估计', color:'颜色', below:t=>t+'cc以下', above:t=>t+'cc以上',
+    spec:'查看规格', noSpec:'还没有填规格。', back:'← 返回',
+    calc:'分期计算器', deposit:'头期 (RM)', depShort:'头期',
+    years:'供几年', maxY:n=>'（最多 '+n+' 年）', cash:'现金价 (OTR)', loanP:'贷款价 (Loan)', otr:'现金', lo:'贷款', loan:'贷款额',
+    rate:'利率', total:'总还款', months:'期数', yr:'年', mo:'个月',
+    allYears:'各年数月供（以上头期）',
+    note:'计算方式：（贷款价 − 头期）×（1 + 每年利率 × 年数）÷ 月数。仅供参考。',
+    admin:'管理', adminOn:'退出管理', abTitle:'管理者', abExit:'退出', autoOut:'太久没操作，已自动退出管理模式', login:'管理者登入', pass:'管理密码', loginBtn:'登入',
+    cancel:'取消', wrong:'密码不对', inMsg:'已进入管理模式', outMsg:'已退出管理',
+    manage:'管理这辆车', edit:'编辑资料 / 库存', upload:'上传照片', del:'删除这辆车',
+    editT:'编辑摩托', addT:'新增摩托', add:'+ 新增摩托',
+    fBrand:'品牌', fModel:'型号', fColor:'颜色', fPrice:'现金价 OTR (RM)', fLoan:'贷款价 (RM)', fStock:'库存', fSpec:'规格',
+    afterSave:'储存后，在车子的详情页按「上传照片」加照片。',
+    save:'储存', saving:'储存中…', needModel:'请填型号', needCC:'请填 CC（计算利率要用）',
+    saved:'已储存', delQ:'确定删除？', delWarn:'会从 Google 表格里删除。', delBtn:'删除',
+    deleted:'已删除', uploading:(i,n)=>'上传中 '+i+'/'+n+'…', uploaded:'照片已上传',
+    delPhotoQ:'删除这张照片？', photoDel:'已删除照片', err:'出错了'
+  },
+  EN: {
+    search:'Search model / brand / colour', all:'All', inStock:'In stock only',
+    count:n=>n+' models', none:'No motorcycles found', noPhoto:'No photo', loading:'Loading…',
+    units:'unit(s)', out:'Out of stock', colours:n=>n+' colours', addColour:'+ Add colour', addShort:'Add', editColour:'Edit this colour', delColour:'Delete this colour', colourPhoto:'Photo for this colour', photoKeep:'Leave empty to keep the current photo.', needColour:'Please enter the colour name', lastColour:'At least 1 colour is required. To remove everything, delete the motorcycle.', delColourQ:'Delete this colour?', totalStock:'All colours total', perColour:'Colour, stock & photos are managed per colour (tap "+" under the photo).', stock:'Stock', from:'From', perMonth:'/mth',
+    est:'MONTHLY ESTIMATE', color:'Colour', below:t=>t+'cc & below', above:t=>'Above '+t+'cc',
+    spec:'View Specifications', noSpec:'No specifications yet.', back:'← Back',
+    calc:'Instalment Calculator', deposit:'Down payment (RM)', depShort:'Down payment',
+    years:'Loan period', maxY:n=>'(max '+n+' years)', cash:'Cash price (OTR)', loanP:'Loan price', otr:'OTR', lo:'Loan', loan:'Loan amount',
+    rate:'Interest', total:'Total repayment', months:'Months', yr:'yr', mo:'months',
+    allYears:'Monthly by loan period (with down payment above)',
+    note:'Formula: (Loan price − Down payment) × (1 + yearly rate × years) ÷ months. Estimate only.',
+    admin:'Manage', adminOn:'Exit manage', abTitle:'Admin', abExit:'Log out', autoOut:'Left manager mode automatically (no activity)', login:'Manager login', pass:'Password', loginBtn:'Log in',
+    cancel:'Cancel', wrong:'Wrong password', inMsg:'Manager mode on', outMsg:'Left manager mode',
+    manage:'Manage this motorcycle', edit:'Edit details / stock', upload:'Upload photos', del:'Delete motorcycle',
+    editT:'Edit motorcycle', addT:'Add motorcycle', add:'+ Add motorcycle',
+    fBrand:'Brand', fModel:'Model', fColor:'Colour', fPrice:'Cash price OTR (RM)', fLoan:'Loan price (RM)', fStock:'Stock (units)', fSpec:'Specifications',
+    afterSave:'After saving, tap "Upload photos" on the motorcycle page.',
+    save:'Save', saving:'Saving…', needModel:'Please enter the model', needCC:'Please enter CC (needed for interest rate)',
+    saved:'Saved', delQ:'Delete this motorcycle?', delWarn:'will be removed from the Google Sheet.', delBtn:'Delete',
+    deleted:'Deleted', uploading:(i,n)=>'Uploading '+i+'/'+n+'…', uploaded:'Photos uploaded',
+    delPhotoQ:'Delete this photo?', photoDel:'Photo deleted', err:'Something went wrong'
+  }
+};
+const LANG_NAMES = { BM:'Bahasa Melayu', EN:'English', ZH:'中文' };   // 语言选单上的字（顺序也照这里）
+
+let L = LANG.BM, lang = 'BM';
+function pickLang(code, remember){
+  code = ({'中文':'ZH','CN':'ZH','ZH':'ZH','EN':'EN','ENGLISH':'EN','BM':'BM','MS':'BM','MALAY':'BM'})[String(code||'').toUpperCase()] || 'BM';
+  lang = code; L = LANG[code];
+  if (remember) { try { localStorage.setItem('motorLang', code); } catch(e){} }
+  document.documentElement.lang = code==='ZH'?'zh':code==='EN'?'en':'ms';
+  document.getElementById('q').placeholder = L.search;
+  document.getElementById('backBtn').textContent = L.back;
+  document.getElementById('addBtn').textContent = L.add;
+  document.getElementById('langMenu').innerHTML = Object.keys(LANG_NAMES).map(k=>`<button onclick="pickLang('${k}', true); closeMenus()"><span>${LANG_NAMES[k]}</span>${k===lang?'<span class="tick">✓</span>':''}</button>`).join('');
+  updateAdminUI(true);
+  if (M.length || S.shop){ renderChips(); renderList(); }
+  if (cur) renderDetail();
+}
+
+let S = {}, M = [], filterBrand = '', onlyStock = false;
+let pin = null, cur = null, depo = 0, yrs = null, photoIdx = 0, vIdx = 0;
+const photoCache = {};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rm(n){return Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)}
+/* ================================================================
+   后台网址：把 Apps Script「Deploy → Manage deployments」里的
+   Web app URL（https://script.google.com/macros/s/……/exec）贴在下面引号里
+   ================================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyR2OdCpWjek3yseViLiB1-7RZuBXLnVi0ac61EfgcT_aRGZUOUEw5jBcikjjgJHhhJ/exec';
+
+function api(fn, args){
+  if (!/^https:\/\/script\.google\.com\//.test(API_URL)) return Promise.reject(new Error('API_URL belum diisi / 还没填 API_URL'));
+  return fetch(API_URL, { method:'POST', body: JSON.stringify({ action: fn, args: args }) })
+    .then(r => r.json())
+    .then(j => { if (!j.ok) throw new Error(j.error || L.err); return j.result; });
+}
+function call(fn,...args){ return api(fn, args).catch(e=>{ toast((e&&e.message)||L.err); throw e; }); }
+
+/* ===== 分期计算 ===== */
+function plan(m){
+  const big = m.cc > S.threshold;
+  return { rate: big?S.rateHigh:S.rateLow, max: big?S.maxHigh:S.maxLow,
+           label: big? L.above(S.threshold) : L.below(S.threshold) };
+}
+/* 有分颜色的话，用颜色的照片 */
+function coverPhoto(m){ const v=(m.vars||[]).find(x=>x.photos.length); return v ? v.photos[0] : m.photos[0]; }
+function lp(m){ return m.loanPrice > 0 ? m.loanPrice : m.price; }  // 没填贷款价就用现金价
+function monthly(price, dep, rate, y){
+  const loan = Math.max(price - dep, 0);
+  return Math.round(loan * (1 + rate * y) / (y * 12) * 100) / 100;
+}
+
+/* ===== 载入资料 ===== */
+function load(){
+  return call('getData').then(d=>{
+    const first = !S.shop;
+    S = d.settings; M = d.motors;
+    document.getElementById('shop').textContent = S.shop;
+    if (S.shop) document.title = S.shop;
+    if (first){ let saved=null; try{ saved=localStorage.getItem('motorLang'); }catch(e){} pickLang(saved || S.lang); }
+    renderChips(); renderList();
+    if (cur) { const f = M.find(x=>x.row===cur.row); if (f) { cur=f; renderDetail(); } else closeDetail(); }
+  });
+}
+
+const normB = b => String(b||'').trim().toUpperCase();
+/* 品牌分类：先照「设定」的品牌列表顺序，资料里有但列表没有的品牌排在后面 */
+function brandList(){
+  const counts = {}; M.forEach(m=>{ const k=normB(m.brand); if(k) counts[k]=(counts[k]||0)+1; });
+  const listed = (S.brands||[]).map(b=>b.trim()).filter(Boolean);
+  const seen = new Set(listed.map(normB));
+  const extra = Object.keys(counts).filter(k=>!seen.has(k)).sort();
+  return listed.map(b=>({key:normB(b), name:b, n:counts[normB(b)]||0}))
+    .concat(extra.map(k=>({key:k, name:(M.find(m=>normB(m.brand)===k)||{}).brand||k, n:counts[k]})));
+}
+function renderChips(){
+  const el = document.getElementById('chips');
+  el.innerHTML = `<button class="chip ${!filterBrand?'on':''}" data-b="">${L.all} <span class="n">${M.length}</span></button>` +
+    brandList().map(b=>`<button class="chip ${filterBrand===b.key?'on':''} ${b.n?'':'zero'}" data-b="${esc(b.key)}">${esc(b.name)} <span class="n">${b.n}</span></button>`).join('') +
+    `<button class="chip ${onlyStock?'on':''}" id="stk">${L.inStock}</button>`;
+  el.querySelectorAll('.chip[data-b]').forEach(b=>b.onclick=()=>{filterBrand=b.dataset.b;renderChips();renderList();});
+  document.getElementById('stk').onclick=()=>{onlyStock=!onlyStock;renderChips();renderList()};
+  const on = el.querySelector('.chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
+}
+
+/* ===== 模糊搜索：支持错别字、空格/符号不同、多个关键字一起搜 ===== */
+const squash = t => String(t||'').toLowerCase().replace(/[^a-z0-9一-鿿]+/g,'');
+// t 跟 hay 里面「最像的一段」差几个字（打错、漏字、多字、两个字母调换都算 1）
+function fuzzyDist(t, hay){
+  const n=t.length, m=hay.length; if (!n) return 0;
+  let pp=null, prev=new Array(m+1).fill(0), cur;
+  for (let i=1;i<=n;i++){
+    cur=new Array(m+1); cur[0]=i;
+    for (let j=1;j<=m;j++){
+      let v=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(t[i-1]===hay[j-1]?0:1));
+      if (pp && i>1 && j>1 && t[i-1]===hay[j-2] && t[i-2]===hay[j-1]) v=Math.min(v, pp[j-2]+1);
+      cur[j]=v;
+    }
+    pp=prev; prev=cur;
+  }
+  return Math.min.apply(null, prev);
+}
+function searchScore(m, q){
+  const words = String(q||'').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 0;
+  const parts = [m.brand, m.model, m.id, m.cc, m.cc+'cc', m.color].concat((m.vars||[]).map(v=>v.name));
+  const hayJoin = squash(parts.join(' '));
+  const hayParts = parts.map(squash).filter(Boolean);
+  // 整句去掉空格后直接对上（例如 "qj motor" → "qjmotor"）
+  const whole = squash(q);
+  if (whole.length >= 2 && hayJoin.includes(whole)) return 0;
+  let total = 0;
+  for (const w of words){
+    const t = squash(w); if (!t) continue;
+    if (hayJoin.includes(t)) continue;                       // 完全对上
+    if (t.length <= 3 || /\d/.test(t)) return null;          // 太短、或有数字（CC、型号、ID）不猜，要打对
+    const allow = t.length >= 7 ? 2 : 1;
+    const d = Math.min(fuzzyDist(t, hayJoin), ...hayParts.map(h=>fuzzyDist(t, h)));
+    if (d > allow) return null;
+    total += d;
+  }
+  return total;
+}
+
+function renderList(){
+  const q = document.getElementById('q').value;
+  const list = M.filter(m=>(!filterBrand||normB(m.brand)===filterBrand) && (!onlyStock||m.stock>0))
+    .map((m,i)=>({m, i, sc: searchScore(m, q)}))
+    .filter(x=>x.sc !== null)
+    .sort((a,b)=>a.sc-b.sc || a.i-b.i)          // 完全对上的排前面，猜出来的排后面
+    .map(x=>x.m);
+  const el = document.getElementById('list');
+  el.className = '';
+  if (!list.length){ el.innerHTML = `<div class="empty">${L.none}</div>`; return; }
+  el.innerHTML = `<div class="count">${L.count(list.length)}</div><div class="grid">` + list.map(m=>{
+    const p = plan(m), cp = coverPhoto(m), nv = (m.vars||[]).length;
+    return `<div class="card" onclick="openDetail(${m.row})">${pin?`<button class="mini-x" title="${L.del}" onclick="event.stopPropagation();delMotor(${m.row})">✕</button>`:''}
+      <div class="ph" data-photo="${cp?esc(JSON.stringify(cp)):''}">${cp?'…':L.noPhoto}</div>
+      <div class="cbody">
+        <div class="brand">${esc(m.brand)} · ${m.cc}cc</div>
+        <div class="model">${esc(m.model)}</div>
+        <div class="price">${L.otr}: RM ${rm(m.price)}</div>
+        <div class="price">${L.lo}: RM ${rm(lp(m))}</div>
+        <div class="from"><small>${L.from}</small><span>RM ${rm(monthly(lp(m),0,p.rate,p.max))}<span class="per2">${L.perMonth}</span></span></div>
+        <span class="badge ${m.stock>0?'':'out'}">${m.stock>0?(m.stock+' '+L.units):L.out}${nv>1?' · '+L.colours(nv):''}</span>
+      </div></div>`;
+  }).join('') + '</div>';
+  el.querySelectorAll('[data-photo]').forEach(ph=>{ if(ph.dataset.photo) loadPhoto(JSON.parse(ph.dataset.photo), ph); });
+}
+
+/* ===== 照片 ===== */
+const queue=[]; let running=0;
+/* 大图和卡片：照片完整显示，空白处用同一张照片的模糊版本补满；小图：填满裁切 */
+function edgeColour(img){
+  // 取照片四个角的平均颜色
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  const x=c.getContext('2d'); x.drawImage(img,0,0);
+  let r=0,g=0,b=0; const W=c.width, H=c.height;
+  [[1,1],[W-2,1],[1,H-2],[W-2,H-2]].forEach(([px,py])=>{ const d=x.getImageData(Math.max(0,px),Math.max(0,py),1,1).data; r+=d[0]; g+=d[1]; b+=d[2]; });
+  return `rgb(${Math.round(r/4)},${Math.round(g/4)},${Math.round(b/4)})`;
+}
+function showImg(el, src){
+  if (!el.matches('.ph, .mainph')) { el.innerHTML = `<img src="${src}" alt="">`; return; }
+  el.innerHTML = `<img class="fitimg" src="${src}" alt="">`;
+  const im = el.querySelector('img');
+  const paint = ()=>{ try { el.style.background = edgeColour(im); } catch(e) {
+    el.insertAdjacentHTML('afterbegin', `<div class="fitbg" style="background-image:url('${src}')"></div>`); } };
+  if (im.complete && im.naturalWidth) paint(); else im.onload = paint;
+}
+function loadPhoto(p, el){
+  if (p.url){ showImg(el, esc(p.url)); return; }
+  if (photoCache[p.drive]){ showImg(el, photoCache[p.drive]); return; }
+  queue.push([p.drive, el]); pump();
+}
+function pump(){
+  while (running < 4 && queue.length){
+    const [id, el] = queue.shift(); running++;
+    api('getPhoto', [id]).then(src=>{photoCache[id]=src; if(el.isConnected) showImg(el, src); running--; pump();})
+      .catch(()=>{ if(el.isConnected) el.textContent=L.noPhoto; running--; pump();});
+  }
+}
+
+/* ===== 详情页 ===== */
+function openDetail(row){
+  cur = M.find(m=>m.row===row); if(!cur) return;
+  depo = 0; yrs = plan(cur).max; photoIdx = 0;
+  vIdx = Math.max(0, (cur.vars||[]).findIndex(v=>v.stock>0));
+  document.getElementById('detail').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderDetail(); document.getElementById('detail').scrollTop = 0;
+}
+function closeDetail(){ cur=null; document.getElementById('detail').classList.remove('open'); document.body.style.overflow=''; }
+
+function renderDetail(){
+  const m = cur, p = plan(m), vs = m.vars||[];
+  if (yrs > p.max) yrs = p.max;
+  if (photoIdx >= m.photos.length) photoIdx = 0;
+  if (vIdx >= vs.length) vIdx = 0;
+  const v = vs[vIdx];                       // 目前选的颜色（没有分颜色就是 undefined）
+  const mainP = v ? v.photos[0] : m.photos[photoIdx];
+  const thumbs = vs.length
+    ? vs.map((x,i)=>`<button class="vthumb ${i===vIdx?'on':''}" onclick="pickVar(${i})">${pin?`<span class="mini-x" title="${L.delColour}" onclick="event.stopPropagation();delVar(${i})">✕</span>`:''}<div class="im" data-vi="${i}">${x.photos.length?'':L.noPhoto}</div><div class="nm">${esc(x.name)}</div><div class="st ${x.stock>0?'':'out'}">${x.stock>0?(x.stock+' '+L.units):L.out}</div></button>`).join('')
+    : m.photos.map((ph,i)=>`<button class="thumb ${i===photoIdx?'on':''}" onclick="pickPhoto(${i})" data-t="${i}">${pin&&ph.drive?`<span class="x" onclick="event.stopPropagation();delPhoto('${ph.drive}')">✕</span>`:''}</button>`).join('');
+  const addTile = pin ? `<button class="vthumb add" onclick="openVarForm(-1)"><div class="im">+</div><div class="nm">${L.addShort}</div></button>` : '';
+  const colourName = v ? v.name : (m.color||'-');
+  const stockNow = v ? v.stock : m.stock;
+  const yearsBtns = Array.from({length:p.max},(_,i)=>i+1)
+    .map(y=>`<button class="yr ${y===yrs?'on':''}" onclick="setYears(${y})">${y}</button>`).join('');
+  document.getElementById('dBody').innerHTML = `
+    <div class="hero">
+      <div class="label">${L.est}</div>
+      <div class="mainph" id="mainph">${mainP?'…':L.noPhoto}</div>
+      <div class="thumbs">${thumbs}${addTile}</div>
+      <div class="sub" style="margin-top:14px;font-weight:700;letter-spacing:.1em">${esc(m.brand).toUpperCase()}</div>
+      <h2>${esc(m.model)}</h2>
+      <div class="sub">${L.color}: ${esc(colourName)} · ${m.cc}cc · ${p.label}</div>
+      <div class="row">${L.cash}<span class="pill">RM ${rm(m.price)}</span></div>
+      <div class="row">${L.loanP}<span class="pill">RM ${rm(lp(m))}</span></div>
+      <div class="row">${L.stock}${v?' · '+esc(v.name):''}<span class="pill">${stockNow>0?(stockNow+' '+L.units):L.out}</span></div>
+      ${vs.length>1?`<div class="tot">${L.totalStock}: ${m.stock} ${L.units}</div>`:''}
+      <details class="spec"><summary>${L.spec}</summary><p>${esc(m.spec)||L.noSpec}</p></details>
+    </div>
+    <div class="calc">
+      <h3>${L.calc}</h3>
+      <label class="fld">${L.deposit}</label>
+      <div class="money"><span>RM</span><input id="dep" type="number" inputmode="decimal" min="0" value="${depo||''}" placeholder="0" oninput="setDeposit(this.value)"></div>
+      <label class="fld" style="margin-top:14px">${L.years} ${L.maxY(p.max)}</label>
+      <div class="years">${yearsBtns}</div>
+      <div id="calcOut"></div>
+      <div class="note">${L.note}</div>
+    </div>
+    ${pin?adminBlock():''}`;
+  renderCalc();
+  if (mainP) loadPhoto(mainP, document.getElementById('mainph'));
+  if (vs.length){
+    document.querySelectorAll('.vthumb .im[data-vi]').forEach(el=>{ const x=vs[+el.dataset.vi]; if (x.photos.length) loadPhoto(x.photos[0], el); });
+  } else if (m.photos.length){
+    document.querySelectorAll('.thumb').forEach(t=>{ const i=+t.dataset.t; const holder=document.createElement('div'); holder.style.cssText='width:100%;height:100%'; t.insertBefore(holder,t.querySelector('.x')); loadPhoto(m.photos[i], holder); });
+  }
+}
+function pickVar(i){ vIdx=i; renderDetail(); }
+function pickPhoto(i){ photoIdx=i; document.querySelectorAll('.thumb').forEach(t=>t.classList.toggle('on',+t.dataset.t===i)); loadPhoto(cur.photos[i], document.getElementById('mainph')); }
+function setYears(y){ yrs=y; document.querySelectorAll('.yr').forEach(b=>b.classList.toggle('on',+b.textContent===y)); renderCalc(); }
+function setDeposit(v){ depo = Math.max(Number(v)||0,0); renderCalc(); }
+
+function renderCalc(){
+  const m = cur, p = plan(m);
+  const price = lp(m);
+  const loan = Math.max(price - depo, 0);
+  const mon = monthly(price, depo, p.rate, yrs);
+  const pc = x => +(x*100).toFixed(2) + '%';
+  const rows = Array.from({length:p.max},(_,i)=>i+1).map(y=>
+    `<tr class="${y===yrs?'sel':''}"><td>${y} ${L.yr} (${y*12} ${L.mo})</td><td>RM ${rm(monthly(price,depo,p.rate,y))}</td></tr>`).join('');
+  document.getElementById('calcOut').innerHTML = `
+    <div class="big"><span class="rm">RM</span><span class="v">${rm(mon)}</span><span class="per">${L.perMonth}</span></div>
+    <div class="lines">
+      <div><span>${L.loanP}</span><b>RM ${rm(price)}</b></div>
+      <div><span>${L.depShort}</span><b>− RM ${rm(depo)}</b></div>
+      <div><span>${L.loan}</span><b>RM ${rm(loan)}</b></div>
+      <div><span>${L.rate}</span><b>${pc(p.rate)} × ${yrs} ${L.yr} = ${pc(p.rate*yrs)}</b></div>
+      <div><span>${L.total}</span><b>RM ${rm(loan*(1+p.rate*yrs))}</b></div>
+      <div><span>${L.months}</span><b>${yrs*12} ${L.mo}</b></div>
+    </div>
+    <table class="all"><tr><th colspan="2">${L.allYears}</th></tr>${rows}</table>`;
+}
+
+/* ===== 管理者 ===== */
+/* 管理模式多久没操作就自动退出（分钟） */
+const ADMIN_IDLE_MINUTES = 10;
+let lastAct = Date.now();
+['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev, ()=>{ lastAct = Date.now(); }, true));
+setInterval(()=>{
+  if (pin && Date.now() - lastAct > ADMIN_IDLE_MINUTES*60*1000){ pin=null; closeModal(); updateAdminUI(); toast(L.autoOut); }
+}, 20000);
+
+function toggleAdmin(){
+  if (pin){ pin=null; closeModal(); updateAdminUI(); toast(L.outMsg); return; }
+  modal(`<h3>${L.login}</h3><div class="form"><label>${L.pass}</label><input id="pinIn" type="password" autocomplete="off"></div>
+    <div class="actions"><button class="btn" onclick="doLogin()">${L.loginBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+  setTimeout(()=>document.getElementById('pinIn').focus(),50);
+}
+function doLogin(){
+  const v = document.getElementById('pinIn').value;
+  call('checkPin', v).then(ok=>{ if(ok){ pin=v; lastAct=Date.now(); closeModal(); updateAdminUI(); toast(L.inMsg); } else toast(L.wrong); });
+}
+/* ===== 右上角选单 ===== */
+function toggleMenu(id, ev){
+  ev.stopPropagation();
+  const m = document.getElementById(id), open = !m.classList.contains('open');
+  closeMenus(); if (open) m.classList.add('open');
+}
+function closeMenus(){ document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open')); }
+document.addEventListener('click', closeMenus);
+
+/* 三条线选单的内容：以后要加新页面，就在这里加一行 */
+function renderMainMenu(){
+  const items = [];
+  items.push(`<button onclick="closeMenus(); toggleAdmin()"><span>${pin ? L.adminOn : L.admin}</span>${pin?'<span class="tick">●</span>':''}</button>`);
+  if (pin) items.push(`<button onclick="closeMenus(); openForm(null)"><span>${L.add}</span></button>`);
+  document.getElementById('mainMenu').innerHTML = items.join('');
+}
+
+function updateAdminUI(skipRender){
+  document.body.classList.toggle('is-admin', !!pin);
+  document.querySelectorAll('.abTitle').forEach(e=>e.textContent = L.abTitle);
+  document.querySelectorAll('.abExit').forEach(e=>e.textContent = L.abExit);
+  if (M.length) renderList();
+  document.getElementById('menuBtn').classList.toggle('on', !!pin);
+  renderMainMenu();
+  document.getElementById('addBtn').style.display = pin ? 'block' : 'none';
+  if (cur && !skipRender) renderDetail();
+}
+function adminBlock(){
+  return `<div class="admin"><h4>${L.manage}</h4>
+    <div class="actions" style="margin-top:0">
+      <button class="btn" onclick="openForm(cur)">${L.edit}</button>
+    </div></div>`;
+}
+
+/* ===== 颜色（新增 / 编辑 / 删除） ===== */
+function openVarForm(i){
+  const x = i >= 0 ? cur.vars[i] : {name:'', stock:1};
+  modal(`<h3>${i>=0?L.editColour:L.addColour.replace('+ ','')}</h3><div class="form">
+    <div class="two"><div><label>${L.fColor}</label><input id="v_name" value="${esc(x.name)}"></div>
+    <div><label>${L.fStock}</label><input id="v_stock" type="number" inputmode="numeric" value="${esc(x.stock)}"></div></div>
+    <label>${L.colourPhoto}</label><input id="v_photo" type="file" accept="image/${'*'}">
+    ${i>=0?`<p class="note">${L.photoKeep}</p>`:''}
+  </div><div class="actions"><button class="btn" id="vSave" onclick="saveVar(${i})">${L.save}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+}
+async function saveVar(i){
+  const name = document.getElementById('v_name').value.trim();
+  if (!name) { toast(L.needColour); return; }
+  const b = document.getElementById('vSave'); b.disabled = true; b.textContent = L.saving;
+  try {
+    const f = document.getElementById('v_photo').files[0];
+    const data = f ? await resize(f) : null;
+    const vrow = i >= 0 ? cur.vars[i].vrow : 0;
+    await call('saveVariant', pin, {vrow, motorId: cur.id, name, stock: document.getElementById('v_stock').value, dataUrl: data});
+    closeModal(); toast(L.saved);
+    await load();
+    const k = cur.vars.findIndex(v=>v.name===name); if (k >= 0) { vIdx = k; renderDetail(); }
+  } catch(e) { b.disabled = false; b.textContent = L.save; }
+}
+function delVar(i){
+  if ((cur.vars||[]).length <= 1) { toast(L.lastColour); return; }
+  const x = cur.vars[i];
+  modal(`<h3>${L.delColourQ}</h3><p>${esc(cur.model)} · ${esc(x.name)}</p>
+    <div class="actions"><button class="btn red" onclick="confirmDelVar(${x.vrow})">${L.delBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+}
+function confirmDelVar(vrow){ call('deleteVariant', pin, vrow).then(()=>{ closeModal(); vIdx = 0; toast(L.deleted); load(); }); }
+function openForm(m){
+  const v = m || {brand:'',model:'',color:'',cc:'',price:'',loanPrice:'',stock:1,spec:''};
+  modal(`<h3>${m?L.editT:L.addT}</h3><div class="form">
+    <div class="two"><div><label>${L.fBrand}</label><input id="f_brand" list="brandOpts" autocomplete="off" value="${esc(v.brand)}"><datalist id="brandOpts">${(S.brands||[]).map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+    <div><label>CC</label><input id="f_cc" type="number" inputmode="numeric" value="${esc(v.cc)}"></div></div>
+    <label>${L.fModel}</label><input id="f_model" value="${esc(v.model)}">
+    <div style="${(v.vars||[]).length?'display:none':''}"><label>${L.fColor}</label><input id="f_color" value="${esc(v.color)}"></div>
+    <div class="two"><div><label>${L.fPrice}</label><input id="f_price" type="number" inputmode="decimal" value="${esc(v.price)}"></div>
+    <div><label>${L.fLoan}</label><input id="f_loan" type="number" inputmode="decimal" value="${esc(v.loanPrice||'')}"></div></div>
+    <div class="two" style="${(v.vars||[]).length?'display:none':''}"><div><label>${L.fStock}</label><input id="f_stock" type="number" inputmode="numeric" value="${esc(v.stock)}"></div></div>
+    ${(v.vars||[]).length?`<label>${L.fStock}</label>${v.vars.map((x,i)=>`<div class="stockrow"><span>${esc(x.name)}</span><input id="vs_${i}" type="number" inputmode="numeric" min="0" value="${esc(x.stock)}"></div>`).join('')}`:''}
+    <label>${L.fSpec}</label><textarea id="f_spec" rows="4">${esc(v.spec)}</textarea>
+    ${m?'':`<label>${L.colourPhoto}</label><input id="f_photo" type="file" accept="image/${'*'}">`}
+  </div><div class="actions"><button class="btn" id="saveBtn" onclick="saveForm(${m?m.row:0}, '${m?esc(m.id):''}')">${L.save}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+}
+function saveForm(row, id){
+  const g = k => document.getElementById('f_'+k).value.trim();
+  if (!g('model')) { toast(L.needModel); return; }
+  if (!g('cc')) { toast(L.needCC); return; }
+  if (!row && !g('color')) { toast(L.needColour); return; }
+  const b = document.getElementById('saveBtn'); b.disabled = true; b.textContent = L.saving;
+  const pf = !row && document.getElementById('f_photo') ? document.getElementById('f_photo').files[0] : null;
+  const vs = row && cur && cur.row===row ? (cur.vars||[]) : [];
+  const stocks = vs.map((x,i)=>({vrow:x.vrow, stock:document.getElementById('vs_'+i).value}));
+  (pf ? resize(pf) : Promise.resolve(null))
+    .then(data=> call('saveMotor', pin, {row, id, brand:g('brand'), model:g('model'), color:g('color'), cc:g('cc'), price:g('price'), loanPrice:g('loan'), stock:g('stock'), spec:g('spec'), dataUrl:data}))
+    .then(newRow=> stocks.length ? call('saveStocks', pin, stocks).then(()=>newRow) : newRow)
+    .then(newRow=>{ closeModal(); toast(L.saved); return load().then(()=>{ if(!row) openDetail(newRow); }); })
+    .catch(()=>{ b.disabled=false; b.textContent=L.save; });
+}
+function delMotor(row){
+  const m = M.find(x=>x.row===row); if (!m) return;
+  modal(`<h3>${L.delQ}</h3><p>${esc(m.brand)} ${esc(m.model)} ${L.delWarn}</p>
+    <div class="actions"><button class="btn red" onclick="confirmDel(${row})">${L.delBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+}
+function confirmDel(row){ call('deleteMotor', pin, row).then(()=>{ closeModal(); if (cur && cur.row===row) closeDetail(); toast(L.deleted); load(); }); }
+
+function resize(file){
+  return new Promise((res,rej)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      // 统一做成 1200×900（4:3），照片完整放在中间，空白处用照片四个角的颜色补满
+      const W=1200, H=900, s=Math.min(W/img.width, H/img.height);
+      const w=Math.round(img.width*s), h=Math.round(img.height*s);
+      const t=document.createElement('canvas'); t.width=img.width; t.height=img.height;
+      const tx=t.getContext('2d'); tx.drawImage(img,0,0);
+      let r=0,g=0,b=0; const pts=[[1,1],[img.width-2,1],[1,img.height-2],[img.width-2,img.height-2]];
+      try { pts.forEach(([px,py])=>{ const d=tx.getImageData(Math.max(0,px),Math.max(0,py),1,1).data; r+=d[0]; g+=d[1]; b+=d[2]; }); r=Math.round(r/4); g=Math.round(g/4); b=Math.round(b/4); }
+      catch(e){ r=g=b=255; }
+      const c=document.createElement('canvas'); c.width=W; c.height=H;
+      const x=c.getContext('2d'); x.fillStyle=`rgb(${r},${g},${b})`; x.fillRect(0,0,W,H);
+      x.drawImage(img, Math.round((W-w)/2), Math.round((H-h)/2), w, h);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',0.82)); };
+    img.onerror = rej; img.src = url;
+  });
+}
+async function upPhotos(files){
+  const row = cur.row, name = (cur.model||'photo').replace(/[^\w\-]+/g,'_');
+  for (let i=0;i<files.length;i++){
+    toast(L.uploading(i+1, files.length));
+    const data = await resize(files[i]);
+    await call('uploadPhoto', pin, row, data, name+'_'+Date.now()+'.jpg');
+  }
+  toast(L.uploaded); load();
+}
+function delPhoto(id){
+  modal(`<h3>${L.delPhotoQ}</h3><div class="actions"><button class="btn red" onclick="confirmDelPhoto('${id}')">${L.delBtn}</button><button class="btn light" onclick="closeModal()">${L.cancel}</button></div>`);
+}
+function confirmDelPhoto(id){ call('removePhoto', pin, cur.row, id).then(()=>{ closeModal(); delete photoCache[id]; toast(L.photoDel); load(); }); }
+
+function modal(html){ document.getElementById('mBox').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+/* 开始：先用默认马来文显示，等资料载入后套用「设定」里的默认语言 */
+(function(){ let saved=null; try{ saved=localStorage.getItem('motorLang'); }catch(e){} pickLang(saved||'BM'); document.getElementById('list').textContent=L.loading; })();
+load();
+</script>
+</body>
+</html>
