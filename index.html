@@ -161,7 +161,40 @@
   .box h3{margin:0 0 6px}
   .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0F1B3DF2;color:#fff;padding:16px 22px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;max-width:82vw;z-index:60;display:none;box-shadow:0 12px 40px #0004;line-height:1.4}
   .loading{text-align:center;padding:60px 0;color:var(--muted)}
+  /* ===== 平板：一排 3 张 ===== */
   @media(min-width:600px){.grid{grid-template-columns:1fr 1fr 1fr}}
+
+  /* ===== 电脑版（屏幕宽 1024 以上）===== */
+  @media(min-width:1024px){
+    :root{--page:1200px}
+    /* 上方：店名 | 搜索 | 图标 一排，品牌按钮下一排 */
+    header{display:grid;grid-template-columns:auto minmax(300px,560px) 1fr;align-items:center;column-gap:24px;row-gap:12px;
+           padding:16px max(24px, calc((100% - var(--page)) / 2 + 24px))}
+    .top{display:contents}
+    .titlebox{grid-column:1;grid-row:1}
+    .titlebox h1{font-size:24px}
+    .search{grid-column:2;grid-row:1;margin-top:0}
+    .tools{grid-column:3;grid-row:1;justify-self:end}
+    .chips{grid-column:1 / -1;grid-row:2;margin-top:0;flex-wrap:wrap;overflow:visible}
+    .chip{padding:7px 14px;font-size:14px;cursor:pointer}
+    .icon{width:40px;height:40px}
+    /* 列表：一排 4 张 */
+    main{max-width:var(--page);padding:24px 24px 100px}
+    .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+    .model{font-size:17px}
+    .card:hover{transform:translateY(-2px)}
+    .fab{right:max(24px, calc((100% - var(--page)) / 2 + 24px));bottom:28px}
+    /* 详情页：左边照片和资料，右边计算器（往下滑时固定） */
+    .bar{padding:16px max(24px, calc((100% - var(--page)) / 2 + 24px))}
+    .wrap{max-width:var(--page);padding:0 24px 60px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);gap:24px;align-items:start}
+    .hero{grid-column:1;grid-row:1 / span 3;padding:24px}
+    .hero h2{font-size:30px}
+    .calc{grid-column:2;grid-row:1;margin-top:0;position:sticky;top:80px;padding:22px}
+    .admin{grid-column:2;grid-row:2;margin-top:0}
+    .vthumb{width:88px}.vthumb .im{width:88px;height:66px}
+    .modal .box{max-width:520px}
+  }
+  @media(min-width:1024px) and (max-width:1199px){ .grid{grid-template-columns:repeat(3,1fr)} }
 </style>
 </head>
 <body>
